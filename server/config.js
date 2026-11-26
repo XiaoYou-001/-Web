@@ -17,6 +17,7 @@ export function readServerConfig(env = process.env) {
   return {
     port,
     timeoutMs,
+    aiRateLimit: readPositiveInt(env.AI_RATE_LIMIT_PER_MINUTE, 30, 'AI_RATE_LIMIT_PER_MINUTE'),
     aiModelApiEndpoint: endpoint,
     aiModelApiKey: env.GLAI2_API_KEY?.trim() || '',
     models: {
@@ -24,4 +25,13 @@ export function readServerConfig(env = process.env) {
       'deepseek-v4-flash': 'deepseek-v4-flash'
     }
   };
+}
+
+function readPositiveInt(raw, fallback, name) {
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0 || value > 10000) {
+    throw new Error(`${name} 必须为 1 到 10000 之间的整数`);
+  }
+  return value;
 }

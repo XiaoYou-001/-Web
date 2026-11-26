@@ -212,7 +212,9 @@ const props = defineProps({
   dayIndex: { type: Number, default: 0 },
   // 测试或嵌入场景可注入客户端与缓存存储；正常使用时走默认实现。
   weatherClient: { type: Object, default: null },
-  storage: { type: Object, default: null }
+  storage: { type: Object, default: null },
+  // 可注入“今天”（YYYY-MM-DD）用于固定预报窗口；留空则按设备时间计算。
+  today: { type: String, default: '' }
 })
 
 const feedback = useFeedback()
@@ -300,7 +302,8 @@ async function reload(force = false) {
       client: props.weatherClient || apiClient,
       storage: props.storage || undefined,
       force,
-      signal: current.signal
+      signal: current.signal,
+      today: props.today || undefined
     })
     if (current !== controller) return
     dayInfo.value = result.byDate[props.day.date] || { status: 'unavailable' }

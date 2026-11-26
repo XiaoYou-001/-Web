@@ -39,9 +39,31 @@ app.use('/api/collaboration', createCollaborationRouter({
 }));
 
 /**
+ * AI 转发按来源 IP 限流：每次上游调用都消耗真实配额与额度，不能让浏览器无限刷。
+ * 与 amapProxy 相同的固定窗口计数器；进程内即可，多副本部署时由外层网关再限一次。
+ */
+const AI_RATE_WINDOW_MS = 60 * 1000;
+const aiRateBuckets = new Map();
+
+function aiRateLimit(req, res, next) {
+  const now = Date.now();
+  for (const [id, bucket] of aiRateBuckets) if (bucket.until <= now) aiRateBuckets.delete(id);
+  const key = req.ip || req.socket?.remoteAddress || 'unknown';
+  const bucket = aiRateBuckets.get(key) || { count: 0, until: now + AI_RATE_WINDOW_MS };
+  // 上限到达后不要无限增长，避免被伪造来源 IP 拖垮内存。
+  if (bucket.count >= config.aiRateLimit || aiRateBuckets.size >= 10000) {
+    res.set('Retry-After', String(Math.max(1, Math.ceil((bucket.until - now) / 1000))));
+    return res.status(429).json({ code: 'RATE_LIMIT', error: '当前请求过多，请稍后重试。' });
+  }
+  bucket.count += 1;
+  aiRateBuckets.set(key, bucket);
+  next();
+}
+
+/**
  * 转发 AI 请求，统一返回 JSON 和结构化信息。
  */
-app.post('/api/ai/chat', async (req, res) => {
+app.post('/api/ai/chat', aiRateLimit, async (req, res) => {
   let cleanup = () => {};
   let timedOut = false;
   let disconnected = false;

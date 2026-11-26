@@ -247,7 +247,7 @@ test('route weather uses fresh cache, retries with force and falls back to stale
     new ApiError('WEATHER_TIMEOUT')
   ]);
 
-  const first = await loadRouteWeather(route, { client, storage, now: () => 1000 });
+  const first = await loadRouteWeather(route, { client, storage, now: () => 1000, today: TEST_TODAY });
   assert.equal(first.byDate['2026-11-20'].status, 'ok');
   assert.equal(first.byDate['2026-11-20'].cached, false);
   assert.equal(first.byDate['2026-11-20'].weather.description, '小雨');
@@ -259,16 +259,16 @@ test('route weather uses fresh cache, retries with force and falls back to stale
   assert.equal(client.calls[0].options.params.end, '2026-11-20');
   assert.notEqual(client.calls[0].options.params.lat, BEIJING[1]);
 
-  const second = await loadRouteWeather(route, { client, storage, now: () => 1000 + 60_000 });
+  const second = await loadRouteWeather(route, { client, storage, now: () => 1000 + 60_000, today: TEST_TODAY });
   assert.equal(second.byDate['2026-11-20'].cached, true);
   assert.equal(second.byDate['2026-11-20'].stale, false);
   assert.equal(client.calls.length, 1);
 
-  const forced = await loadRouteWeather(route, { client, storage, now: () => 1000 + 120_000, force: true });
+  const forced = await loadRouteWeather(route, { client, storage, now: () => 1000 + 120_000, force: true, today: TEST_TODAY });
   assert.equal(forced.byDate['2026-11-20'].weather.description, '晴');
   assert.equal(client.calls.length, 2);
 
-  const failedFresh = await loadRouteWeather(route, { client, storage, now: () => 1000 + 180_000, force: true });
+  const failedFresh = await loadRouteWeather(route, { client, storage, now: () => 1000 + 180_000, force: true, today: TEST_TODAY });
   assert.equal(failedFresh.byDate['2026-11-20'].status, 'ok');
   assert.equal(failedFresh.byDate['2026-11-20'].cached, true);
   assert.equal(failedFresh.byDate['2026-11-20'].stale, false);
@@ -279,7 +279,8 @@ test('route weather uses fresh cache, retries with force and falls back to stale
     client,
     storage,
     now: () => 1000 + 120_000 + WEATHER_CACHE_TTL_MS + 1,
-    force: true
+    force: true,
+    today: TEST_TODAY
   });
   assert.equal(stale.byDate['2026-11-20'].status, 'ok');
   assert.equal(stale.byDate['2026-11-20'].stale, true);
@@ -291,19 +292,19 @@ test('weather failures never invent forecasts and keep every day explainable', a
   const failing = fakeClient([new ApiError('WEATHER_TIMEOUT'), new ApiError('WEATHER_INVALID_RESPONSE')]);
   const storage = memoryStorage();
   const day = { date: '2026-11-20', activities: [activity('a1', '故宫', BEIJING)] };
-  const result = await loadRouteWeather(routeWithDays([day]), { client: failing, storage });
+  const result = await loadRouteWeather(routeWithDays([day]), { client: failing, storage, today: TEST_TODAY });
   assert.equal(result.byDate['2026-11-20'].status, 'error');
   assert.match(result.byDate['2026-11-20'].error, /天气服务响应超时/);
 
   const noLocation = await loadRouteWeather(routeWithDays([
     { date: '2026-11-20', activities: [activity('n1', '休息', null)] }
-  ]), { client: fakeClient([]) });
+  ]), { client: fakeClient([]), today: TEST_TODAY });
   assert.equal(noLocation.byDate['2026-11-20'].status, 'no-location');
 
   const unavailableClient = fakeClient([payloadFor('2026-11-20', { days: [], unavailableDates: ['2026-11-20'] })]);
   const unavailable = await loadRouteWeather(
     routeWithDays([{ date: '2026-11-20', activities: [activity('a1', '故宫', BEIJING)] }]),
-    { client: unavailableClient }
+    { client: unavailableClient, today: TEST_TODAY }
   );
   assert.equal(unavailable.byDate['2026-11-20'].status, 'unavailable');
 
@@ -311,13 +312,13 @@ test('weather failures never invent forecasts and keep every day explainable', a
   const outOfRange = await loadRouteWeather(routeWithDays([
     { date: '2026-11-20', activities: [activity('a1', '故宫', BEIJING)] },
     { date: '2026-12-20', activities: [activity('a2', '故宫', BEIJING)] }
-  ]), { client: outOfRangeClient });
+  ]), { client: outOfRangeClient, today: TEST_TODAY });
   assert.equal(outOfRange.byDate['2026-11-20'].status, 'ok');
   assert.equal(outOfRange.byDate['2026-12-20'].status, 'out-of-range');
 
   const cancelled = new ApiError('CANCELLED');
   await assert.rejects(
-    loadRouteWeather(routeWithDays([day]), { client: fakeClient([cancelled]) }),
+    loadRouteWeather(routeWithDays([day]), { client: fakeClient([cancelled]), today: TEST_TODAY }),
     error => error === cancelled
   );
 });
@@ -456,9 +457,12 @@ function weatherTrip() {
   return { route, day };
 }
 
+// 固定“今天”，避免预报窗口随真实日期推移而让断言失效（过去日期会变成 unavailable）。
+const TEST_TODAY = '2026-11-16';
+
 async function setupWeather(props) {
   const component = await loadComponent('components/TravelWeather.vue');
-  const state = component.setup(reactive(props), { expose: () => {}, emit: () => {}, attrs: {}, slots: {} });
+  const state = component.setup(reactive({ today: TEST_TODAY, ...props }), { expose: () => {}, emit: () => {}, attrs: {}, slots: {} });
   return { component, state };
 }
 

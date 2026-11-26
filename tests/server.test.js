@@ -51,11 +51,42 @@ test('server configuration validates port, endpoint and timeout', () => {
   assert.equal(readServerConfig({ AI_API_KEY: 'old-provider-key' }).aiModelApiKey, '');
   assert.equal(readServerConfig({}).aiModelApiEndpoint, 'https://glai2.wuxidata.com.cn:4001/v1/chat/completions');
   assert.equal(readServerConfig({ GLAI2_API_KEY: ' test ' }).aiModelApiKey, 'test');
+  assert.equal(readServerConfig({}).aiRateLimit, 30);
+  assert.equal(readServerConfig({ AI_RATE_LIMIT_PER_MINUTE: '' }).aiRateLimit, 30);
+  assert.equal(readServerConfig({ AI_RATE_LIMIT_PER_MINUTE: '5' }).aiRateLimit, 5);
+  assert.throws(() => readServerConfig({ AI_RATE_LIMIT_PER_MINUTE: '0' }));
+  assert.throws(() => readServerConfig({ AI_RATE_LIMIT_PER_MINUTE: 'abc' }));
+  assert.throws(() => readServerConfig({ AI_RATE_LIMIT_PER_MINUTE: '99999' }));
   assert.throws(() => readServerConfig({ PORT: 'invalid' }));
   assert.throws(() => readServerConfig({ PORT: '65536' }));
   assert.throws(() => readServerConfig({ AI_REQUEST_TIMEOUT_MS: '0' }));
   assert.throws(() => readServerConfig({ AI_API_ENDPOINT: 'file:///tmp/ai' }));
   assert.throws(() => readServerConfig({ AI_API_ENDPOINT: 'https://user:pass@example.com' }));
+});
+
+test('AI chat is rate limited per client address', async t => {
+  const upstream = createServer((req, res) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+  });
+  upstream.listen(0, '127.0.0.1');
+  await once(upstream, 'listening');
+  t.after(() => new Promise(resolve => { upstream.close(resolve); upstream.closeAllConnections(); }));
+  const base = await startBackend(t, {
+    GLAI2_API_KEY: 'test-only-key',
+    AI_API_ENDPOINT: `http://127.0.0.1:${upstream.address().port}`,
+    AI_RATE_LIMIT_PER_MINUTE: '2'
+  });
+  assert.equal((await chat(base, { message: 'one' })).status, 200);
+  assert.equal((await chat(base, { message: 'two' })).status, 200);
+  const blocked = await chat(base, { message: 'three' });
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).code, 'RATE_LIMIT');
+  assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
+  // 限流只作用于 AI 转发，健康检查与模型列表不受影响。
+  assert.equal((await fetch(`${base}/api/health`)).status, 200);
+  assert.equal((await fetch(`${base}/api/ai/models`)).status, 200);
 });
 
 test('missing API key disables chat while health and models remain available', async t => {
@@ -94,7 +125,7 @@ test('AI proxy classifies upstream failures and invalid responses without exposi
   upstream.listen(0, '127.0.0.1');
   await once(upstream, 'listening');
   t.after(() => new Promise(resolve => { upstream.close(resolve); upstream.closeAllConnections(); }));
-  const base = await startBackend(t, { GLAI2_API_KEY: 'test-only-key', AI_API_ENDPOINT: `http://127.0.0.1:${upstream.address().port}`, AI_REQUEST_TIMEOUT_MS: '200' });
+  const base = await startBackend(t, { GLAI2_API_KEY: 'test-only-key', AI_API_ENDPOINT: `http://127.0.0.1:${upstream.address().port}`, AI_REQUEST_TIMEOUT_MS: '200', AI_RATE_LIMIT_PER_MINUTE: '1000' });
   for (const [message, status, code] of [
     ['401', 401, 'AI_AUTH_FAILED'], ['403', 401, 'AI_AUTH_FAILED'],
     ['404', 404, 'AI_ENDPOINT_INVALID'], ['429', 429, 'RATE_LIMIT'],
@@ -161,7 +192,8 @@ test('AI proxy uses JSON, validates input and aborts slow upstream requests', as
   const base = await startBackend(t, {
     GLAI2_API_KEY: 'test-only-key',
     AI_API_ENDPOINT: `http://127.0.0.1:${upstream.address().port}/chat`,
-    AI_REQUEST_TIMEOUT_MS: '1000'
+    AI_REQUEST_TIMEOUT_MS: '1000',
+    AI_RATE_LIMIT_PER_MINUTE: '1000'
   });
 
   for (const message of ['', '   ', 42, { text: 'hello' }]) {
