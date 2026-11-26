@@ -57,4 +57,6 @@ docker image save -o deploy/travel-images.tar travel-web-frontend:local travel-w
 
 交付清单包括根目录的 `compose.yaml`、`deploy/travel-images.tar`、`deploy/settings.env` 以及 **`deploy/` 下由 `CADDY_CONFIG_FILE` 指定的实际文件**（域名或本机使用 `Caddyfile`，IP HTTPS 方案使用 `Caddyfile.ip`）。保持相对目录结构，限制配置文件权限。在目标机用 `docker load -i deploy/travel-images.tar` 加载，沿用原项目名，执行 Compose 配置检查和 `up -d --no-build --wait`。服务器保持回环监听时可通过 SSH 隧道验收。
 
+**不要随交付包发送本机的验收产物**：`deploy/` 下的 `*.local` 是本机测试记录（`access.local` 曾明文保存入口密码，已删除；`share-smoke.local` 含分享管理令牌；`smoke.local`、`tests.local`、`audit-runtime.local` 为运行日志），只用于本机复验，复制到服务器会泄露凭据并增加不必要的攻击面。**交付前须删除 `deploy/*.local` 全部文件**。入口密码只以 Caddy 散列形式保存在 `settings.env` 的 `SITE_PASSWORD_HASH` 中，不要另外留存明文。
+
 历史记录：2026-10-30 的服务器试用通过 SSH 隧道完成；当时 AI 上游连接超时。本地验收与该记录均不能证明当前公网 HTTPS、跨设备或服务器 AI 可用性。

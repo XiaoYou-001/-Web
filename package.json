@@ -9,6 +9,8 @@
     "check:bundle": "node scripts/check-bundle.mjs",
     "preview": "vite preview",
     "start:backend": "node server.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test:backend": "node --test tests/server.test.js",
     "test:chat": "node --test tests/chat-service.test.js tests/chat-views.test.js",
     "test:api": "node --test tests/api-client.test.js tests/customer-service.test.js tests/server.test.js",
@@ -49,8 +51,12 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@iconify-json/lucide": "^1.2.156",
     "@vitejs/plugin-vue": "^6.0.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
     "nodemon": "^3.1.10",
     "unplugin-icons": "^24.0.0",
     "vite": "^7.0.4"

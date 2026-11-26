@@ -20,6 +20,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: ESLint 检查（JS 文件）
+        run: npx eslint 'server/**/*.js' 'tests/**/*.js' 'scripts/**/*.js' 'src/**/*.js' 'src/**/*.mjs'
+      - name: ESLint 检查（Vue 文件，不阻断）
+        run: npx eslint 'src/**/*.vue' --max-warnings 500 || true
       - run: npm test
       - run: npm run build
       - name: 上传构建产物
