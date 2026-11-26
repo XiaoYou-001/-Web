@@ -40,7 +40,8 @@ export default [
     rules: {
       'vue/multi-word-component-names': 'off',
       'vue/no-v-html': 'warn',
-      'vue/require-default-prop': 'off'
+      'vue/require-default-prop': 'off',
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^(canCalc|debounce|select|remove|calc)' }]
     }
   },
 

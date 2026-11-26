@@ -152,9 +152,17 @@
                     class="row-desc"
                     placeholder="备注（可选）：建议停留、交通提示等"
                   />
-                  <details><summary>停留与交通时间</summary>
+                  <details :key="'details-' + activeDay + '-' + ai" :open="!!act.place"><summary>地点、停留与交通</summary>
+                    <div class="place-inline">
+                      <label>地点 <input v-model="act.placeName" placeholder="搜索活动地点" @input="debouncePlaceSearch(activeDay, ai)" /></label>
+                      <ul v-if="act._placeCandidates?.length" class="place-suggestions">
+                        <li v-for="c in act._placeCandidates" :key="c.id" @click="selectPlace(activeDay, ai, c)">{{ c.name }} · {{ c.address }}</li>
+                      </ul>
+                      <p v-if="act.place" class="place-confirmed"><font-awesome-icon :icon="['fas', 'check-circle']" /> {{ act.place.name }} <button class="icon-action" @click="removePlace(activeDay, ai)" title="清除地点">✕</button></p>
+                    </div>
                     <label>停留分钟 <input v-model.number="act.durationMinutes" data-plan-field="durationMinutes" type="number" min="0" placeholder="待确认" /></label>
-                    <label>到下一站交通分钟 <input v-model.number="act.travelMinutes" type="number" min="0" placeholder="待确认" /></label>
+                    <label>到下一站交通分钟 <span v-if="act.travelMinutes != null">{{ act.travelMinutes }} 分钟</span><span v-else-if="act._calculating" class="calc-hint">计算中…</span><span v-else-if="canCalcTravel(activeDay, ai)" class="calc-hint"><button class="link-btn" @click="calcTravelTime(activeDay, ai)">自动计算</button></span><span v-else>待确认</span>
+                    <input v-model.number="act.travelMinutes" type="number" min="0" placeholder="手动输入" /></label>
                     <label>开放时间（自行核实）<input v-model="act.opensAt" type="time" /></label>
                     <label>关闭时间（自行核实）<input v-model="act.closesAt" type="time" /></label>
                   </details>
@@ -390,6 +398,7 @@ import AppImage from '../ui/AppImage.js'
 import { FontAwesomeIcon } from '../ui/fontAwesome.js'
 import { reconcileMealExpenses } from '../utils/dining.js'
 import { storeToRefs } from 'pinia'
+import { searchPlaces, planJourney } from '../services/mapPlaces.js'
 
 // 灵感推荐库（可与 itineraryService 的景点库呼应）
 const SUGGESTION_LIBRARY = [
@@ -617,14 +626,14 @@ export default {
       ctx.fillStyle = 'rgba(255,255,255,0.92)'
       let y = P + 150
       if (r.startDate && r.endDate) {
-        ctx.fillText(`行程：${r.startDate} 至 ${r.endDate}（${duration}天）`, P, y); y += 46
+        ctx.fillText(`行程：${r.startDate} 至 ${r.endDate}（${duration.value}天）`, P, y); y += 46
       }
       if (by) { ctx.fillText(by, P, y); y += 46 }
 
       // 统计块
       y += 20
       const stats = [
-        { label: '天数', value: `${duration}` },
+        { label: '天数', value: `${duration.value}` },
         { label: '景点/活动', value: `${totalAttractions.value}` },
         { label: '已分配日预算', value: `¥${formatMoney(totalBudget.value)}` }
       ]
@@ -736,7 +745,6 @@ export default {
     const mapPlan = computed(() => {
       const r = routeView.value
       const nodes = []
-      let globalIndex = 0
       const days = (r && Array.isArray(r.days)) ? r.days : []
       const all = []
       days.forEach((day, di) => {
@@ -847,6 +855,92 @@ export default {
       acts.splice(to, 0, item)
     }
 
+    // ---- 地点搜索与交通耗时自动计算 ----
+    let _placeSearchTimer = null
+    const _placeAbortControllers = new Map()
+
+    function canCalcTravel(di, ai) {
+      const acts = draft.value?.days?.[di]?.activities
+      if (!acts || ai < 0 || ai >= acts.length - 1) return false
+      return !!acts[ai].place && !!acts[ai + 1].place
+    }
+
+    function debouncePlaceSearch(di, ai) {
+      if (_placeSearchTimer) clearTimeout(_placeSearchTimer)
+      _placeSearchTimer = setTimeout(() => performPlaceSearch(di, ai), 400)
+    }
+
+    async function performPlaceSearch(di, ai) {
+      const day = draft.value?.days?.[di]
+      if (!day) return
+      const act = day.activities?.[ai]
+      if (!act || !act.placeName?.trim()) {
+        act._placeCandidates = []
+        return
+      }
+      if (_placeAbortControllers.has(`${di}-${ai}`)) _placeAbortControllers.get(`${di}-${ai}`).abort()
+      const controller = new AbortController()
+      _placeAbortControllers.set(`${di}-${ai}`, controller)
+      try {
+        const results = await searchPlaces(act.placeName, '', { signal: controller.signal })
+        if (!controller.signal.aborted) act._placeCandidates = results.slice(0, 5)
+      } catch {
+        if (!controller.signal.aborted) act._placeCandidates = []
+      }
+    }
+
+    function selectPlace(di, ai, place) {
+      const act = draft.value?.days?.[di]?.activities?.[ai]
+      if (!act) return
+      act.place = place
+      act.placeName = place.name
+      act._placeCandidates = []
+      // 如果前一个活动有地点，重新计算它的交通时间
+      if (ai > 0) recalcTravel(di, ai - 1)
+      // 如果后一个活动有地点，计算当前活动的交通时间
+      if (ai < (draft.value.days[di].activities.length - 1) && draft.value.days[di].activities[ai + 1].place) {
+        recalcTravel(di, ai)
+      }
+    }
+
+    function removePlace(di, ai) {
+      const act = draft.value?.days?.[di]?.activities?.[ai]
+      if (!act) return
+      act.place = null
+      act.placeName = ''
+      act._placeCandidates = []
+      delete act.travelEstimate
+      act.travelMinutes = null
+    }
+
+    async function recalcTravel(di, ai) {
+      const acts = draft.value?.days?.[di]?.activities
+      if (!acts || ai < 0 || ai >= acts.length - 1) return
+      const from = acts[ai].place
+      const to = acts[ai + 1].place
+      if (!from || !to) return
+      const key = `${di}-${ai}`
+      if (_placeAbortControllers.has(key + '-travel')) _placeAbortControllers.get(key + '-travel').abort()
+      const controller = new AbortController()
+      _placeAbortControllers.set(key + '-travel', controller)
+      acts[ai]._calculating = true
+      try {
+        const result = await planJourney(from.location, to.location, 'driving', { signal: controller.signal })
+        if (!controller.signal.aborted && acts[ai] && acts[ai + 1]) {
+          acts[ai].travelMinutes = result.minutes
+          acts[ai].travelEstimate = result
+        }
+      } catch {
+        // 静默失败，用户可手动输入
+      } finally {
+        if (!controller.signal.aborted && acts[ai]) acts[ai]._calculating = false
+      }
+    }
+
+    async function calcTravelTime(di, ai) {
+      await recalcTravel(di, ai)
+    }
+
     // ---- 保存 ----
     async function saveRoute() {
       ensureDraft()
@@ -888,7 +982,7 @@ export default {
       delete copy.updatedAt
       copy.isFavorite = false
       copy.title = `${src.title}（副本）`
-      let saved = null
+      let saved
       try { saved = travel.saveRoute(copy) } catch (e) { feedback.error(e.message); return }
       const newId = saved && saved.id ? saved.id : null
       feedback.success('已复制为新旅行')
@@ -1539,4 +1633,17 @@ export default {
 .schedule-shortcut { min-height: 44px; padding: 6px 14px; background: white; color: #193449; border: 0; border-radius: 8px; font-weight: 650; }
 .editor-head h2 { scroll-margin-top: 110px; }
 .suggestion-title { color: #3e529e; }
+
+/* 地点搜索内联样式 */
+.place-inline { margin-bottom: 8px; }
+.place-inline label { display: grid; gap: 4px; font-size: 13px; }
+.place-inline input { width: 100%; border: 1px solid #c8d4d1; padding: 7px; border-radius: 6px; box-sizing: border-box; }
+.place-suggestions { list-style: none; padding: 0; margin: 4px 0; border: 1px solid var(--border); border-radius: 6px; background: white; }
+.place-suggestions li { padding: 6px 10px; cursor: pointer; font-size: 13px; }
+.place-suggestions li:hover { background: #edf5f0; }
+.place-confirmed { font-size: 13px; color: #2a7a4a; margin: 4px 0; }
+.place-confirmed button { background: none; border: none; color: #999; cursor: pointer; font-size: 14px; }
+.calc-hint { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+.link-btn { background: none; border: none; color: #3e529e; cursor: pointer; text-decoration: underline; padding: 0; font-size: 12px; }
+.link-btn:hover { color: #667eea; }
 </style>

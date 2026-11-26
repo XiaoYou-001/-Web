@@ -735,6 +735,7 @@ import { useRouter } from 'vue-router'
 import { useTravelStore } from '../stores/travel.js'
 import { useAuthStore } from '../stores/auth.js'
 import { hotelCatalog } from '../data/hotelCatalog.js'
+import { searchPlaces } from '../services/mapPlaces.js'
 
 export default {
   components: { TripDateRange: defineAsyncComponent(() => import('../components/TripDateRange.vue')), PhotoPreview: defineAsyncComponent(() => import('../components/PhotoPreview.vue')), TravelContextBanner, AddToTravel, AppImage, FontAwesomeIcon },
@@ -1124,39 +1125,62 @@ export default {
       }
     };
     
-    // 搜索酒店
-    const searchHotels = () => {
-      let filteredHotels = [...mockHotelData];
-
-      // 位置筛选
-      if (searchParam.value.location) {
+    // 搜索酒店（高德 POI + 模拟数据兜底）
+    const _doApplyFilters = (poiHotels) => {
+      let filteredHotels = poiHotels.length > 0 ? poiHotels : [...mockHotelData];
+      const location = searchParam.value.location?.trim();
+      if (!poiHotels.length && location) {
         filteredHotels = filteredHotels.filter(hotel => 
-          hotel.location.includes(searchParam.value.location) ||
-          hotel.name.includes(searchParam.value.location)
+          hotel.location.includes(location) ||
+          hotel.name.includes(location)
         );
       }
-
-      // 价格筛选
       if (searchParam.value.priceMin || searchParam.value.priceMax) {
         const min = parseInt(searchParam.value.priceMin) || 0;
         const max = parseInt(searchParam.value.priceMax) || Infinity;
         filteredHotels = filteredHotels.filter(hotel => hotel.price >= min && hotel.price <= max);
       }
-
-      // 星级筛选
       if (searchParam.value.starLevel) {
         filteredHotels = filteredHotels.filter(hotel => hotel.starLevel == searchParam.value.starLevel);
       }
-
-      // 设施筛选
       if (searchParam.value.facilities.length > 0) {
         filteredHotels = filteredHotels.filter(hotel => {
           return searchParam.value.facilities.every(facility => hotel.facilities.includes(facility));
         });
       }
-
       hotelList.value = filteredHotels;
       currentPage.value = 1;
+    };
+    const searchHotels = () => {
+      const location = searchParam.value.location?.trim();
+      // 先同步用模拟数据渲染结果（含位置筛选），再异步用 POI 数据覆盖
+      if (location) {
+        _doApplyFilters([]);
+        searchPlaces('酒店', location, { signal: new AbortController().signal }).then(results => {
+          const poiHotels = results.map((p, i) => ({
+            id: 'poi-' + i,
+            name: p.name,
+            location: p.address || location,
+            image: '/images/web/hotel-' + ((i % 8) + 1) + '.jpg',
+            images: ['/images/web/hotel-' + ((i % 8) + 1) + '.jpg'],
+            starLevel: 4,
+            rating: 4.3,
+            price: 480 + (i * 120) % 800,
+            originalPrice: 680 + (i * 160) % 1000,
+            discount: 20 + (i * 3) % 20,
+            facilities: ['免费wifi', '停车场', '餐厅'],
+            description: p.address || location + '酒店',
+            desc: p.address || location + '酒店',
+            reviews: 100 + (i * 23) % 500,
+            _poi: true
+          }));
+          _doApplyFilters(poiHotels);
+        }).catch(() => {
+          // POI 失败则保持已渲染的模拟数据结果
+        });
+      } else {
+        _doApplyFilters([]);
+      }
     };
     
     // 排序酒店
@@ -1305,7 +1329,7 @@ export default {
         status: 'pending'
       };
       try {
-        const saved = travel.createOrder(order);
+        travel.createOrder(order);
         closeBooking();
         closeModal();
         feedback.success(
