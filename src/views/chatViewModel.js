@@ -667,7 +667,7 @@ export default {
       const esc = String(content || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
       return esc
         .replace(/(https?:\/\/[^\s<>"']+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="msg-link">$1</a>')
-        .replace(/(^|\s)@([\u4e00-\u9fa5\w\-]{1,20})/g, '$1<span class="msg-mention">@$2</span>')
+        .replace(/(^|\s)@([\u4e00-\u9fa5\w-]{1,20})/g, '$1<span class="msg-mention">@$2</span>')
     },
 
     /* —— A4 本地搜索 —— */

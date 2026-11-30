@@ -30,3 +30,6 @@ dist-ssr
 .travel-shares/
 /deploy/settings.env
 /deploy/*.tar
+
+# 本机环境工具产物（含 ACL 备份与机器相关路径），不属于项目内容
+.dsh-acl-report/

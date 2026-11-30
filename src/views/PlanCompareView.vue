@@ -78,7 +78,7 @@
               <tbody>
                 <tr v-for="row in metricRows" :key="row.key">
                   <th scope="row">{{ row.label }}</th>
-                  <td v-for="(panel, index) in comparison.panels" :key="panel.id">
+                  <td v-for="panel in comparison.panels" :key="panel.id">
                     <span :class="{ gap: row.gap && row.gap(panel), over: row.key === 'budgetGap' && panel.overBudget }">{{ row.value(panel) }}</span>
                   </td>
                 </tr>

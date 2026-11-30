@@ -55,6 +55,7 @@ import MapPin from '~icons/lucide/map-pin'
 import Utensils from '~icons/lucide/utensils'
 import Map from '~icons/lucide/map'
 import NotebookPen from '~icons/lucide/notebook-pen'
+import AudioLines from '~icons/lucide/audio-lines'
 import MessagesSquare from '~icons/lucide/messages-square'
 import UserRound from '~icons/lucide/user-round'
 import Sparkles from '~icons/lucide/sparkles'
@@ -73,6 +74,7 @@ export default {
       { name: 'food', label: '美食', icon: Utensils },
       { name: 'routes', label: '我的旅行', icon: Map },
       { name: 'journal', label: '手账', icon: NotebookPen },
+      { name: 'soundscape', label: '声景', icon: AudioLines },
       { name: 'chat', label: '聊天室', icon: MessagesSquare },
       { name: 'profile', label: '我的', icon: UserRound },
       { name: 'customer-service', label: '旅行助手', icon: Sparkles }
@@ -238,7 +240,7 @@ export default {
 /* 移动端适配 */
 @media (max-width: 768px) {
   .header-inner { flex-wrap: wrap; height: auto; padding-block: 8px; }
-  .main-nav { order: 3; flex-basis: 100%; padding: 4px 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .main-nav { order: 3; flex-basis: 100%; padding: 4px 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .header-actions { margin-left: auto; }
   .header-inner { gap: 12px; padding: 0 12px; }
   .brand-name { display: none; }

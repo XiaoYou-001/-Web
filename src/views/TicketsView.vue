@@ -29,7 +29,7 @@
                   />
                 </el-form-item>
                 <button type="button" class="swap-btn" aria-label="交换出发地和目的地" @click="swapOriginDestination">
-                  <el-icon><Switch /></el-icon>
+                  <el-icon><SwitchIcon /></el-icon>
                 </button>
                 <el-form-item label="目的地" prop="destination" class="form-item">
                   <el-input
@@ -347,7 +347,7 @@ import AppImage from '../ui/AppImage.js'
 import { ref, computed, onBeforeUnmount } from "vue";
 import { useAuthStore } from '../stores/auth.js'
 import { useTravelStore } from '../stores/travel.js'
-import { Search, RefreshRight, Location, Place, Calendar, Switch, Right, Position, HomeFilled } from '@element-plus/icons-vue';
+import { Search, RefreshRight, Location, Place, Calendar, Switch as SwitchIcon, Right, Position, HomeFilled } from '@element-plus/icons-vue';
 import {
   ElConfigProvider, ElTabs, ElTabPane, ElForm, ElFormItem, ElInput,
   ElIcon, ElDatePicker, ElSelect, ElOption, ElButton, ElCard,
@@ -390,7 +390,7 @@ export default {
   components: { TravelContextBanner, AppImage, AddToTravel,
     ElConfigProvider, ElTabs, ElTabPane, ElForm, ElFormItem, ElInput,
     ElIcon, ElDatePicker, ElSelect, ElOption, ElButton, ElCard,
-    ElEmpty, ElRate, ElTag, ElDialog, Switch, Right
+    ElEmpty, ElRate, ElTag, ElDialog, SwitchIcon, Right
   },
   setup() {
     const feedback = useFeedback()
@@ -511,7 +511,7 @@ export default {
         const price = basePrice + Math.floor(Math.random() * basePrice);
         
         // 生成车次/航班号
-        let number = '';
+        let number;
         if (transport === 'flight') {
           const airlineCodes = ['CA', 'MU', 'CZ', 'HU', 'ZH'];
           number = airlineCodes[Math.floor(Math.random() * airlineCodes.length)] + Math.floor(1000 + Math.random() * 9000);
@@ -524,7 +524,7 @@ export default {
         }
         
         // 根据交通方式生成座位类型
-        let seatTypes = [];
+        let seatTypes;
         if (transport === 'flight') {
           seatTypes = [
             { type: '头等舱', price: Math.floor(price * 2.5), remaining: Math.floor(Math.random() * 10) },

@@ -344,7 +344,7 @@ const editCustomPreview = computed(() => {
     catch { return NaN }
   }, 0)
   if (!Number.isFinite(sum)) return '存在无效金额'
-  let amount = null
+  let amount
   try { amount = yuanToCents(editing.value.amount) } catch { amount = null }
   if (amount === null) return formatCents(sum)
   return `${formatCents(sum)} / ${formatCents(amount)}${sum === amount ? '（一致）' : '（不一致）'}`

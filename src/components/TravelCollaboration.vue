@@ -654,9 +654,9 @@ async function synchronizeDays(mode, choices = {}) {
         if (failure?.code !== 'VERSION_CONFLICT' || attempt === 2) throw failure
         current = await collaborationService.getTrip(ownerId.value, props.route.id)
         if (!active()) return
-        if (!current) throw new Error('协作空间已删除')
+        if (!current) throw new Error('协作空间已删除', { cause: failure })
         trip.value = current
-        if (!current.myCanEdit) throw new Error('共享行程编辑权限已变更')
+        if (!current.myCanEdit) throw new Error('共享行程编辑权限已变更', { cause: failure })
       }
     }
   } catch (failure) {

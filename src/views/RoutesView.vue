@@ -1366,7 +1366,7 @@ function saveAsRoute() {
   if (!requireAccount(newRoute)) return
   let saved
   try { saved = travel.saveRoute(newRoute, itineraryOwnerId) } catch (error) { feedback.error(error.message); return }
-  try{if(!generatorDraftBlocked)sessionStorage.removeItem(generatorDraftKey())}catch{}
+  try { if (!generatorDraftBlocked) sessionStorage.removeItem(generatorDraftKey()) } catch { /* sessionStorage 不可用时忽略：清理草稿失败不影响已保存的旅行 */ }
   closeItineraryModal()
   feedback.success('已保存为旅行，正在进入日程编辑…')
   const newId = saved && saved.id ? String(saved.id) : null

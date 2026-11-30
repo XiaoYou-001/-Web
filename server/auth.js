@@ -168,7 +168,7 @@ export function createAuthService({ directory, now = Date.now } = {}) {
     const account = findAccountByPhone(phone);
     if (!account) throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
     if (!validPassword(password)) throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
-    let ok = false;
+    let ok;
     try {
       ok = safeEqualHex(hashPassword(password, account.salt), account.passwordHash);
     } catch {

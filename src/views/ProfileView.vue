@@ -1210,8 +1210,6 @@ export default {
       reviewRating,
       reviewComment,
       reviewError,
-      viewOrderDetail,
-      reviewOrder,
       openReviewModal,
       closeReviewModal,
       submitReview,

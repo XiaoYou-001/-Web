@@ -41,7 +41,21 @@ export default [
       'vue/multi-word-component-names': 'off',
       'vue/no-v-html': 'warn',
       'vue/require-default-prop': 'off',
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^(canCalc|debounce|select|remove|calc)' }]
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }]
+    }
+  },
+
+  // 共享可变草稿：工作台与其子组件读写的是父组件同一份 route 草稿对象。
+  // 写回云端行程后要立刻反映到父组件的 draft，用 emit 往返会多一次回环，
+  // 因此这里是有意直接改写 props.route，而不是漏改的 bug。
+  {
+    files: [
+      'src/components/TravelWorkbench.vue',
+      'src/components/TravelCollaboration.vue',
+      'src/components/TodayItinerary.vue'
+    ],
+    rules: {
+      'vue/no-mutating-props': 'off'
     }
   },
 

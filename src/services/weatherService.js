@@ -17,7 +17,8 @@ const optionalNumber = value => {
 // GCJ-02（高德）转 WGS-84（Open-Meteo 使用）。误差约 1–2 米，仅用于天气。
 const PI = Math.PI
 const EARTH_A = 6378245
-const EARTH_EE = 0.00669342162296594323
+// 0.00669342162296594323 有效数字超出双精度可表示范围，取同等精度的较短字面量。
+const EARTH_EE = 0.00669342162296594
 
 function transformLat(x, y) {
   let value = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x))

@@ -394,7 +394,6 @@ import { useFeedback } from '../composables/useFeedback.js'
 import itineraryService from '../services/itineraryService.js'
 import { inclusiveDayCount, parseDateOnly, addCalendarDays } from '../utils/date.js'
 import { scheduleProgress, defaultPersons, dailyBudgetRows as routeStatsDailyRows, perPerson, dailyAverage, calendarCells as routeStatsCalendarCells, monthTitle as routeStatsMonthTitle, destinationLabel as routeDestinationLabel } from '../utils/routeStats.js'
-import AppImage from '../ui/AppImage.js'
 import { FontAwesomeIcon } from '../ui/fontAwesome.js'
 import { reconcileMealExpenses } from '../utils/dining.js'
 import { storeToRefs } from 'pinia'
@@ -417,7 +416,7 @@ const COMPANION_LABELS = {
 
 export default {
   name: 'RouteDetailView',
-  components: { AppImage, FontAwesomeIcon, TravelWorkbench, TravelWeather, ActivityDelay, ReservationExport, TodayItinerary },
+  components: { FontAwesomeIcon, TravelWorkbench, TravelWeather, ActivityDelay, ReservationExport, TodayItinerary },
   setup() {
     const routeParam = useRoute()
     const router = useRouter()
@@ -464,31 +463,37 @@ export default {
     const editingIndex = ref(-1)
 
     // ---- 当源数据变化时初始化副本 ----
-    const routeView = computed(() => {
+    // 初始化是有副作用的（写 draft、重置 activeDay），所以放在独立函数里，
+    // 由 watch 在源数据或 draft 被清空时触发，而不是塞进 computed 里。
+    function syncDraft() {
       const src = routeData.value
-      if (!src) return draft.value || null
-      if (!draft.value || draft.value.__srcId !== src.id) {
-        const copy = JSON.parse(JSON.stringify(src))
-        copy.lifecycle ||= 'ready'
-        copy.__srcId = src.id
-        copy.__id = src.id
-        // 补齐每日占位，保证日程编辑器有可操作的天数
-        if (!Array.isArray(copy.days)) copy.days = []
-        let days;
-        try { days = inclusiveDayCount(copy.startDate, copy.endDate) } catch { days = copy.days.length || 0 }
-        while (copy.days.length < Math.max(days, 1)) {
-          const di = copy.days.length
-          copy.days.push({ date: addCalendarDays(copy.startDate, di), activities: [], budget: null })
-        }
-        draft.value = copy
-        activeDay.value = 0
+      if (!src) return
+      if (draft.value && draft.value.__srcId === src.id) return
+      const copy = JSON.parse(JSON.stringify(src))
+      copy.lifecycle ||= 'ready'
+      copy.__srcId = src.id
+      copy.__id = src.id
+      // 补齐每日占位，保证日程编辑器有可操作的天数
+      if (!Array.isArray(copy.days)) copy.days = []
+      let days;
+      try { days = inclusiveDayCount(copy.startDate, copy.endDate) } catch { days = copy.days.length || 0 }
+      while (copy.days.length < Math.max(days, 1)) {
+        const di = copy.days.length
+        copy.days.push({ date: addCalendarDays(copy.startDate, di), activities: [], budget: null })
       }
-      return draft.value
+      draft.value = copy
+      activeDay.value = 0
+    }
+    const routeView = computed(() => {
+      if (!routeData.value) return draft.value || null
+      return draft.value || routeData.value
     })
 
     // 切换旅行 / 重新加载时重置
     watch(routeId, () => { draft.value = null; activeDay.value = 0 })
     watch(() => travel.ownerId, () => { draft.value = null; router.replace('/routes') }, { flush: 'sync' })
+    // 源数据到达或 draft 被重置后重建副本；immediate 覆盖首屏首次加载。
+    watch([routeData, draft], syncDraft, { immediate: true, flush: 'sync' })
 
     // 出发倒计时定时刷新
     const clock = ref(new Date())
@@ -795,7 +800,7 @@ export default {
 
     // ---- 天数管理 ----
     function ensureDraft() {
-      routeView.value // 触发 draft 初始化
+      syncDraft()
       return draft.value
     }
     function ensureDays() {
@@ -1053,6 +1058,8 @@ export default {
       addDay, addSuggestedActivity, addQuickActivity, removeActivity, moveActivity,
       saveRoute, toggleFavorite, shareRoute, duplicateRoute, goBack, shareImage, printRoute,
       persons, stepPersons, perPersonBudget, dailyAvgBudget, dailyBudgetRows,
+      // 地点搜索与交通耗时：以下函数模板里直接调用（输入框 @input、候选点选、自动计算），必须暴露出去。
+      debouncePlaceSearch, selectPlace, removePlace, canCalcTravel, calcTravelTime,
       calendarCells, monthTitle, jumpToDay,
       formatFullDate, fullDate, shortDate, formatMoney
     }

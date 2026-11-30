@@ -69,6 +69,18 @@ const routes = [
     meta: { requiresAuth: true, header: true }
   },
   {
+    path: '/soundscape',
+    name: 'soundscape',
+    component: () => import('../views/SoundscapeView.vue'),
+    meta: { requiresAuth: false, header: true }
+  },
+  {
+    path: '/soundscape/route',
+    name: 'sound-route',
+    component: () => import('../views/SoundRouteView.vue'),
+    meta: { requiresAuth: false, header: true }
+  },
+  {
     path: '/journal',
     name: 'journal',
     component: () => import('../views/JournalView.vue'),

@@ -6,7 +6,10 @@ const minute = 60_000
 const encoder = new TextEncoder()
 const utcStamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
 const escapeText = value => String(value ?? '').replaceAll('\\', '\\\\').replace(/\r\n?|\n/g, '\\n')
-  .replaceAll(',', '\\,').replaceAll(';', '\\;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+  .replaceAll(',', '\\,').replaceAll(';', '\\;')
+  // iCalendar 文本不允许出现控制字符（换行已单独转义，故排除 \t\n\r），这里是有意按码点区间过滤。
+  // eslint-disable-next-line no-control-regex
+  .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
 
 function fold(line) {
   let bytes = 0, output = ''
@@ -69,7 +72,7 @@ export function reservationCalendar(route, { timeZone = 'Asia/Shanghai', reminde
     const title = activity.title || '旅行预约'
     let start
     try { start = reservationInstant(formatter, date, activity.time) }
-    catch (error) { throw new Error(`${date}「${title}」：${error.message}`) }
+    catch (error) { throw new Error(`${date}「${title}」：${error.message}`, { cause: error }) }
     const description = [route.title, destination, `当地时间 ${date} ${activity.time}（${timeZone}）`, activity.notes, activity.description].filter(Boolean).join('\n')
     const location = [activity.place?.name, activity.place?.address].filter(Boolean).join(' · ') || destination
     lines.push('BEGIN:VEVENT', 'UID:' + encodeURIComponent(uid) + '@travel-planner.local',

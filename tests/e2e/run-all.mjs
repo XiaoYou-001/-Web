@@ -22,7 +22,10 @@ const SCRIPTS = [
   { id: 's11', file: 'planning-focus.mjs', title: '规划问题定位' },
   { id: 's12', file: 'share-update.mjs', title: '更新原分享链接' },
   { id: 's13', file: 'today-itinerary.mjs', title: '手机今日行程' },
-  { id: 's14', file: 'offline-reopen.mjs', title: '断网关闭并重新打开旅行', standalone: true }
+  { id: 's14', file: 'offline-reopen.mjs', title: '断网关闭并重新打开旅行', standalone: true },
+  { id: 's15', file: 'soundscape.mjs', title: '城市声景与声音足迹' },
+  { id: 's16', file: 'sound-route.mjs', title: '声音地图与多城声景串联' },
+  { id: 's17', file: 'share-card.mjs', title: '声景分享卡导出' }
 ]
 
 const args = process.argv.slice(2)
@@ -57,7 +60,6 @@ if (selected.some(item => item.id === 's12')) {
     if (!(await response.json()).enabled) problems.push('s12 需要在后端设置 TRAVEL_SHARES_DIR')
   } catch { problems.push('无法从前端读取只读分享服务状态') }
 }
-let collaborationOk = false
 if (selected.some(item => item.collaboration)) {
   const status = await probe(API + '/api/collaboration/status')
   if (!status) {
@@ -65,8 +67,7 @@ if (selected.some(item => item.collaboration)) {
   } else {
     try {
       const info = await fetch(API + '/api/collaboration/status').then(response => response.json())
-      collaborationOk = Boolean(info.enabled && info.chatConfigured)
-      if (!collaborationOk) problems.push('后端协作/聊天未配置 CHAT_AUTH_SECRET')
+      if (!(info.enabled && info.chatConfigured)) problems.push('后端协作/聊天未配置 CHAT_AUTH_SECRET')
       if (selected.some(item => item.chat) && !info.chatRevokeConfigured) {
         problems.push('s8 需要配置 CHAT_ADMIN_SECRET 与 CHAT_INTERNAL_URL，否则移除成员后无法即时断开')
       }
