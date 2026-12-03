@@ -4,11 +4,12 @@ import Sparkles from '~icons/lucide/sparkles'
 import Train from '~icons/lucide/train-front'
 import Bed from '~icons/lucide/bed-double'
 import Messages from '~icons/lucide/messages-square'
+import MailOpen from '~icons/lucide/mail-open'
 import User from '~icons/lucide/user-round'
 const tools = [
   ['attractions', '全部景点', MapPin], ['customer-service', '旅行助手', Sparkles],
-  ['tickets', '交通演示', Train], ['hotels', '住宿方案', Bed],
-  ['chat', '聊天室', Messages], ['profile', '个人中心', User]
+  ['timel', '时序信笺', MailOpen], ['tickets', '交通演示', Train],
+  ['hotels', '住宿方案', Bed], ['chat', '聊天室', Messages], ['profile', '个人中心', User]
 ]
 </script>
 <template>

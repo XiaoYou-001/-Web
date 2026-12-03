@@ -11,6 +11,7 @@
     <ul v-else><li v-for="(issue, index) in issues" :key="index">{{ issue.message }}
       <button type="button" :aria-label="'定位并调整：' + issue.message" @click="focusIssue(issue)">定位并调整</button>
     </li></ul></details>
+  <TripFeasibility :route="route" />
   <TravelPreparation :route="route" />
   <TravelDining :route="route" />
   <TravelMapPlanner :route="route" />
@@ -41,6 +42,7 @@
   </div>
   <details><summary>待安排候选池（{{ route.pendingActivities?.length || 0 }}）</summary><label>目标日期 <select v-model="targetDay"><option v-for="day in route.days" :key="day.date" :value="day.date">{{ day.date }}</option></select></label><ul><li v-for="(activity,index) in route.pendingActivities" :key="index">{{ activity.title }} <small v-if="activity.previousDate">（原日期 {{ activity.previousDate }}）</small> <button @click="scheduleCandidate(index)">安排到当天</button><button @click="route.pendingActivities.splice(index,1)">移除</button></li></ul></details>
   <details ref="expensePanel"><summary>住宿、交通与费用记录</summary><p>记录已确认的信息或待比较的方案；不会创建真实预订。</p><label>旅行预算上限 <input data-plan-field="budget" type="number" min="0" step="0.01" :value="route.budget" @change="updateAmount(route, 'budget', $event.target)" /></label><form @submit.prevent="addExpense"><label>类别 <select v-model="entry.category"><option>住宿</option><option>交通</option><option>门票</option><option>餐饮</option><option>其他</option></select></label><label>名称或预订备注 <input v-model="entry.title" data-plan-field="newExpense" required></label><label>预计费用（总额）<input v-model="entry.estimate" type="number" min="0" step="0.01"></label><label>实际支出（总额）<input v-model="entry.actual" type="number" min="0" step="0.01"></label><button>添加记录</button></form><ul><li v-for="(expense,index) in route.expenses" :key="index">{{ expense.category }} · {{ expense.title }} · <label>预计费用 <input :data-expense-index="index" type="number" min="0" step="0.01" :value="expense.estimate" placeholder="待确认" @change="updateAmount(expense, 'estimate', $event.target)" /></label> · 实际 {{ expense.actual ?? '待确认' }} <button @click="route.expenses.splice(index,1)">删除</button></li></ul></details>
+  <TravelExpenses :route="route" />
   <TravelLedger :route="route" />
   <TravelJournal :route="route" />
   <details v-if="route.dateAdjustmentArchive?.length"><summary>调整日期时保留的原始日程</summary><p>活动已转入待安排；这里保留原日期与当日预算供核对。</p><ul><li v-for="(day,index) in route.dateAdjustmentArchive" :key="index">{{ day.date }} · {{ day.activities?.length || 0 }} 项活动 · 当日预算 {{ day.budget ?? '未填写' }}</li></ul></details>
@@ -55,8 +57,10 @@ import TravelShare from './TravelShare.vue'
 import TravelCollaboration from './TravelCollaboration.vue'
 import OfflineTrip from './OfflineTrip.vue'
 import TravelPreparation from './TravelPreparation.vue'
+import TripFeasibility from './TripFeasibility.vue'
 import TravelDining from './TravelDining.vue'
 import TravelLedger from './TravelLedger.vue'
+import TravelExpenses from './TravelExpenses.vue'
 import TravelJournal from './TravelJournal.vue'
 import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
@@ -67,6 +71,8 @@ import { downloadTripBackup } from '../services/tripBackup.js'
 import { readUserData } from '../services/userDataService.js'
 import { navigationLink, placeSearchLink } from '../services/mapPlaces.js'
 import { inspectPlan } from '../utils/planning.js'
+import { expenseStats } from '../utils/expenseStats.js'
+import { centsToYuan } from '../utils/ledger.js'
 import { preparationStats } from '../utils/preparation.js'
 import { ensureMealExpense } from '../utils/dining.js'
 import itineraryService from '../services/itineraryService.js'
@@ -93,8 +99,9 @@ async function openToday() {
 const targetDay = ref(props.route.days?.[0]?.date || '')
 function scheduleCandidate(index){const day=props.route.days.find(d=>d.date===targetDay.value);if(!day){message.value='请先选择一天';return}day.activities ||= [];const [activity]=props.route.pendingActivities.splice(index,1);day.activities.push(activity);if(activity?.category==='用餐'){try{ensureMealExpense(props.route,activity.id);message.value='用餐已安排，预计费用已补回费用记录'}catch{message.value='用餐已安排，但预计费用未能写入，请检查费用记录'}}}
 const entry = ref({ category: '住宿', title: '', estimate: '', actual: '' })
-const expected = computed(() => (props.route.expenses || []).reduce((s,e)=>s+(e.estimate ?? 0),0))
-const actual = computed(() => (props.route.expenses || []).reduce((s,e)=>s+(e.actual ?? 0),0))
+const expenseSummary = computed(() => expenseStats(props.route))
+const expected = computed(() => centsToYuan(expenseSummary.value.totals.estimateCents))
+const actual = computed(() => centsToYuan(expenseSummary.value.totals.actualCents))
 const status = computed(() => { const today = progress.value.date; if(props.route.lifecycle==='cancelled') return '已取消'; if(props.route.endDate && props.route.endDate < today) return '已结束'; if(props.route.lifecycle==='planning'||!props.route.startDate || !props.route.endDate) return '规划中'; return props.route.startDate <= today ? '旅行中' : '待出发' })
 const expensePanel = ref(null)
 function updateAmount(record, field, input) {

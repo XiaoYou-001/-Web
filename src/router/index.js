@@ -81,6 +81,12 @@ const routes = [
     meta: { requiresAuth: false, header: true }
   },
   {
+    path: '/timel',
+    name: 'timel',
+    component: () => import('../views/TimeMailView.vue'),
+    meta: { requiresAuth: true, header: true }
+  },
+  {
     path: '/journal',
     name: 'journal',
     component: () => import('../views/JournalView.vue'),

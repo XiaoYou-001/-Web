@@ -16,6 +16,10 @@ export async function loadComponent(path) {
   return (await import(await compileVueModule(url))).default;
 }
 
+const ICON_PREFIX = /^~icons\//;
+const ICON_STUB = 'data:text/javascript;base64,'
+  + Buffer.from(`import { defineComponent } from ${JSON.stringify(import.meta.resolve('vue'))}; export default defineComponent({ name: "IconStub", render() { return null; } });`).toString('base64');
+
 async function compileVueModule(url) {
   const name = url.pathname;
   const source = await readFile(url, 'utf8');
@@ -40,6 +44,9 @@ async function compileVueModule(url) {
       target = new URL(specifier, url);
       if (!existsSync(target) && existsSync(new URL(`${target.href}.js`))) target = new URL(`${target.href}.js`);
       target = target.pathname.endsWith('.vue') ? await compileVueModule(target) : target.href;
+    } else if (ICON_PREFIX.test(specifier)) {
+      // unplugin-icons 的虚拟模块只在构建期存在，测试里换成占位组件（不渲染任何图形）。
+      target = ICON_STUB;
     } else {
       target = import.meta.resolve(specifier);
     }

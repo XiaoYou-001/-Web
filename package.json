@@ -17,6 +17,7 @@
     "test:map": "node --test tests/map-loader.test.js tests/attraction-map.test.js tests/ticket-lifecycle.test.js",
     "test:feedback": "node --test tests/feedback.test.js tests/form-feedback.test.js",
     "test:soundscape": "node --test tests/soundscape.test.js tests/soundprint.test.js tests/sound-route.test.js tests/sound-share-card.test.js",
+    "test:timel": "node --test tests/timel.test.js tests/timel-service.test.js tests/timel-view.test.js",
     "test:order": "node --test tests/order-lifecycle.test.js",
     "test:itinerary": "node --test tests/itinerary.test.js",
     "test:functional": "node --test tests/date.test.js tests/travel-views.test.js tests/auth.test.js tests/auth-views.test.js tests/user-data.test.js tests/persistence-views.test.js",
@@ -63,3 +64,4 @@
     "vite": "^7.0.4"
   }
 }
+
