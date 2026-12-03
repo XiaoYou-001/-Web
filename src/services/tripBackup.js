@@ -1,5 +1,6 @@
 import { inclusiveDayCount, parseDateOnly } from '../utils/date.js'
 import { expenseShares } from '../utils/ledger.js'
+import { isCurrencyCode, parseRate } from '../utils/currency.js'
 
 const format = 'travel-planner-trip'
 export const maxBackupBytes = 16 * 1024 * 1024
@@ -32,15 +33,27 @@ function checkLedger(ledger) {
   if (members.some(item => typeof item.id !== 'string' || typeof item.name !== 'string')) invalid('账本成员')
   const memberIds = new Set(members.map(item => item.id))
   const positiveCents = amount => Number.isSafeInteger(amount) && amount > 0
+  // 币种是后加的字段：旧备份没有它，按基准币种理解；有就必须是能识别的代码。
+  if (ledger.currency != null && !isCurrencyCode(ledger.currency)) invalid('账本币种')
+  if (ledger.rates != null) {
+    if (!record(ledger.rates)) invalid('账本汇率')
+    for (const [code, rate] of Object.entries(ledger.rates)) {
+      if (!isCurrencyCode(code)) invalid('账本汇率币种')
+      // parseRate 校验失败会抛出说明文字，这里只关心合法与否。
+      try { parseRate(rate) } catch { invalid('账本汇率') }
+    }
+  }
   for (const expense of records(ledger.expenses, '账本支出')) {
     if (!positiveCents(expense.amountCents) || !memberIds.has(expense.payerId) ||
         !record(expense.shares) || (expense.participantIds != null && !Array.isArray(expense.participantIds))) invalid('支出分摊')
+    if (expense.currency != null && !isCurrencyCode(expense.currency)) invalid('支出币种')
     for (const [id, amount] of Object.entries(expenseShares(expense))) {
       if (!memberIds.has(id) || !Number.isSafeInteger(amount) || amount < 0) invalid('支出分摊')
     }
   }
   for (const item of records(ledger.settlements, '结算记录')) {
     if (!positiveCents(item.amountCents) || !memberIds.has(item.fromId) || !memberIds.has(item.toId)) invalid('结算记录')
+    if (item.currency != null && !isCurrencyCode(item.currency)) invalid('结算币种')
   }
 }
 

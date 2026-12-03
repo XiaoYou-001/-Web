@@ -1,11 +1,18 @@
 import { createId } from './id.js'
 import { parseDateOnly, localDateString } from './date.js'
+import {
+  BASE_CURRENCY, isCurrencyCode, currencyOf, parseAmount, formatMoney, parseRate,
+  readRate, convertAmount, toBaseAmount
+} from './currency.js'
 
-// 旅行账本：金额全部以整数分计算，人民币。预计费用不进入实际分账。
-export const LEDGER_CURRENCY = 'CNY'
+// 旅行账本：金额以各币种的最小单位整数计算（人民币 2 位、日元 0 位）。
+// 每笔支出保留自己的币种原件；分账与结算统一折算到账本基准币种（人民币）。
+// 汇率由用户手工填写：缺汇率的那一笔不会被算进合计，而是单独提示，绝不按 1 折算。
+export const LEDGER_CURRENCY = BASE_CURRENCY
 export const LEDGER_CATEGORIES = ['餐饮', '交通', '住宿', '门票', '购物', '其他']
 export const SPLIT_MODES = ['even', 'custom']
 
+// 人民币专用的两个旧接口保留原名（既有调用方和测试都依赖），其余币种走 parseAmount。
 export function yuanToCents(value) {
   const text = typeof value === 'number' ? String(value) : String(value ?? '').trim()
   if (!/^\d+(\.\d{1,2})?$/.test(text)) throw new Error('金额需为最多两位小数的非负数字')
@@ -24,8 +31,50 @@ export function formatCents(cents) {
   return `¥${centsToYuan(cents)}`
 }
 
+/** 按币种把用户输入的金额文本转成该币种的最小单位整数。 */
+export function amountToUnits(value, code = LEDGER_CURRENCY) {
+  return parseAmount(value, code)
+}
+
+/** 按币种展示金额，例如 ¥12.34、JP¥1500。 */
+export function formatAmount(units, code = LEDGER_CURRENCY) {
+  return formatMoney(units, code)
+}
+
+/**
+ * 界面用：把外币金额按手工汇率折算成基准币种的文本。
+ * 缺汇率时返回 `{ text: '', reason }`，由界面原样提示，绝不返回一个「差不多」的数字。
+ */
+export function convertedText(expense, ledger) {
+  const code = currencyOfExpense(expense, ledger)
+  const base = baseCurrencyOf(ledger)
+  if (code === base) return { text: '', reason: '' }
+  const rate = readRate(ratesOf(ledger), code)
+  if (rate === null) return { text: '', reason: `缺少 ${code} → ${base} 汇率` }
+  if (!Number.isSafeInteger(expense?.amountCents)) return { text: '', reason: '金额数据异常' }
+  try {
+    return { text: formatMoney(convertAmount(expense.amountCents, code, base, rate), base), reason: '' }
+  } catch (error) {
+    return { text: '', reason: error.message }
+  }
+}
+
+/**
+ * 账本里实际使用的汇率表。`ensureLedger` 会把它补成对象，
+ * 但只读路径（例如统计）也要能容忍缺失，因此统一走这个取值函数。
+ */
+export function ratesOf(ledger) {
+  const rates = ledger?.rates
+  return rates && typeof rates === 'object' && !Array.isArray(rates) ? rates : {}
+}
+
+/** 账本基准币种：历史数据没有 currency 字段时按人民币处理。 */
+export function baseCurrencyOf(ledger) {
+  return isCurrencyCode(ledger?.currency) ? ledger.currency : BASE_CURRENCY
+}
+
 export function createLedger() {
-  return { version: 1, currency: LEDGER_CURRENCY, members: [], expenses: [], settlements: [], updatedAt: '' }
+  return { version: 1, currency: LEDGER_CURRENCY, rates: {}, members: [], expenses: [], settlements: [], updatedAt: '' }
 }
 
 function validMemberId(ledger, id) {
@@ -36,7 +85,11 @@ export function ensureLedger(route) {
   if (!route || typeof route !== 'object') throw new Error('旅行信息无效')
   const ledger = route.ledger
   if (!ledger || typeof ledger !== 'object' || Array.isArray(ledger)) route.ledger = createLedger()
-  route.ledger.currency = LEDGER_CURRENCY
+  // 旧账本没有 currency/rates 字段，视为人民币账本；已有合法币种就保留，不强行改回人民币。
+  route.ledger.currency = baseCurrencyOf(route.ledger)
+  // 旧账本没有 rates，或存成了数组/字符串这类脏数据时，统一补成空表。
+  const rates = route.ledger.rates
+  if (!rates || typeof rates !== 'object' || Array.isArray(rates)) route.ledger.rates = {}
   route.ledger.members = Array.isArray(route.ledger.members)
     ? route.ledger.members.filter(member => member && typeof member.id === 'string' && typeof member.name === 'string')
     : []
@@ -48,10 +101,32 @@ export function ensureLedger(route) {
 export function readLedger(route) {
   const ledger = route?.ledger
   return {
+    currency: baseCurrencyOf(ledger),
+    rates: ratesOf(ledger),
     members: Array.isArray(ledger?.members) ? ledger.members.filter(member => member && typeof member.id === 'string') : [],
     expenses: Array.isArray(ledger?.expenses) ? ledger.expenses.filter(expense => expense && typeof expense.id === 'string') : [],
     settlements: Array.isArray(ledger?.settlements) ? ledger.settlements.filter(item => item && typeof item.id === 'string') : []
   }
+}
+
+/** 支出的币种：旧记录没有 currency 字段，按当时唯一可能的基准币种理解。 */
+export function currencyOfExpense(expense, ledger) {
+  return isCurrencyCode(expense?.currency) ? expense.currency : baseCurrencyOf(ledger)
+}
+
+/**
+ * 设置手工汇率：`code → 基准币种`。传入空值表示删除该条。
+ * 只保存用户填过的条目；没有条目就是没有，导出的备份里也一眼能看出来。
+ */
+export function setLedgerRate(route, code, value) {
+  const ledger = ensureLedger(route)
+  const base = baseCurrencyOf(ledger)
+  if (!isCurrencyCode(code)) throw new Error('请选择有效的币种')
+  if (code === base) throw new Error('基准币种不需要汇率')
+  if (value === '' || value === null || value === undefined) delete ledger.rates[code]
+  else ledger.rates[code] = String(parseRate(value))
+  ledger.updatedAt = new Date().toISOString()
+  return ledger.rates
 }
 
 export function addLedgerMember(route, name) {
@@ -110,6 +185,7 @@ function memberOrderOf(ledger) {
 
 function validateShares(ledger, input) {
   const total = input.amountCents
+  const code = input.currency || baseCurrencyOf(ledger)
   if (!Number.isSafeInteger(total) || total <= 0) throw new Error('支出金额需大于 0')
   if (!validMemberId(ledger, input.payerId)) throw new Error('请选择付款人')
   const participants = [...new Set(input.participantIds || [])]
@@ -121,15 +197,34 @@ function validateShares(ledger, input) {
     let sum = 0
     for (const id of participants) {
       const value = provided[id]
-      if (!Number.isSafeInteger(value) || value < 0) throw new Error('自定义分摊金额需为非负整数分')
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error(`自定义分摊金额需为非负整数（${currencyOf(code)?.label || code}的最小单位）`)
       shares[id] = value
       sum += value
     }
-    if (sum !== total) throw new Error(`自定义分摊合计 ${formatCents(sum)} 与支出金额 ${formatCents(total)} 不一致`)
+    if (sum !== total) throw new Error(`自定义分摊合计 ${formatMoney(sum, code)} 与支出金额 ${formatMoney(total, code)} 不一致`)
     return shares
   }
   if (input.splitMode !== undefined && input.splitMode !== 'even') throw new Error('分摊方式无效')
   return splitEven(total, participants, memberOrderOf(ledger))
+}
+
+/**
+ * 校验并解析一笔支出的币种与金额。
+ * 同时传入 amountCents 与 amount 时，两者必须指同一金额，避免界面与数据对不上却无人发现。
+ */
+function resolveAmount(ledger, input, fallbackUnits) {
+  const code = input.currency === undefined ? baseCurrencyOf(ledger) : input.currency
+  if (!isCurrencyCode(code)) throw new Error('请选择有效的币种')
+  const explicit = Number.isSafeInteger(input.amountCents) ? input.amountCents : null
+  const parsed = input.amount !== undefined && input.amount !== '' && input.amount !== null
+    ? amountToUnits(input.amount, code)
+    : null
+  if (explicit !== null && parsed !== null && explicit !== parsed) {
+    throw new Error('金额与币种不匹配，请重新填写')
+  }
+  const units = explicit ?? parsed ?? fallbackUnits
+  if (!Number.isSafeInteger(units)) throw new Error('支出金额无效')
+  return { currency: code, amountCents: units }
 }
 
 export function addLedgerExpense(route, input) {
@@ -141,16 +236,17 @@ export function addLedgerExpense(route, input) {
   const category = LEDGER_CATEGORIES.includes(input.category) ? input.category : '其他'
   const date = input.date || localDateString()
   parseDateOnly(date)
-  const amountCents = Number.isSafeInteger(input.amountCents) ? input.amountCents : yuanToCents(input.amount)
+  const { currency, amountCents } = resolveAmount(ledger, input)
   const splitMode = input.splitMode === 'custom' ? 'custom' : 'even'
   if (input.sourceExpenseId && ledger.expenses.some(expense => expense.sourceExpenseId === input.sourceExpenseId)) {
     throw new Error('该实际支出已记入账本，未重复添加')
   }
-  const shares = validateShares(ledger, { amountCents, payerId: input.payerId, participantIds: input.participantIds, splitMode, shares: input.shares })
+  const shares = validateShares(ledger, { amountCents, payerId: input.payerId, participantIds: input.participantIds, splitMode, shares: input.shares, currency })
   const expense = {
     id: createId(),
     title,
     category,
+    currency,
     amountCents,
     payerId: input.payerId,
     participantIds: [...new Set(input.participantIds)],
@@ -181,7 +277,20 @@ export function updateLedgerExpense(route, id, patch = {}) {
   if (!expense) throw new Error('该支出已不存在，请刷新后重试')
   const settlement = settlementCovering(ledger, id)
   if (settlement) throw new Error('该支出已包含在结算记录中，请先撤销对应结算再修改')
-  const amountCents = patch.amountCents !== undefined ? patch.amountCents : patch.amount !== undefined ? yuanToCents(patch.amount) : expense.amountCents
+  // 币种可以改，金额必须按新币种的精度重新解析，不能沿用旧币种的小数位。
+  const patchCurrency = patch.currency === undefined ? undefined : patch.currency
+  const targetCurrency = patchCurrency ?? currencyOfExpense(expense, ledger)
+  if (!isCurrencyCode(targetCurrency)) throw new Error('请选择有效的币种')
+  const { currency, amountCents } = resolveAmount(
+    ledger,
+    { currency: targetCurrency, amountCents: patch.amountCents, amount: patch.amount },
+    expense.amountCents
+  )
+  // 换了币种却没给新金额，等于把旧数字当成新币种的金额，必须明确报错而不是默默改单位。
+  if (patchCurrency !== undefined && patchCurrency !== currencyOfExpense(expense, ledger)
+      && patch.amountCents === undefined && (patch.amount === undefined || patch.amount === '')) {
+    throw new Error('更换币种时请重新填写金额')
+  }
   const payerId = patch.payerId ?? expense.payerId
   const participantIds = patch.participantIds ?? expense.participantIds
   const splitMode = patch.splitMode ?? expense.splitMode
@@ -191,9 +300,9 @@ export function updateLedgerExpense(route, id, patch = {}) {
   const date = patch.date ?? expense.date
   parseDateOnly(date)
   const category = patch.category === undefined ? expense.category : (LEDGER_CATEGORIES.includes(patch.category) ? patch.category : '其他')
-  const shares = validateShares(ledger, { amountCents, payerId, participantIds, splitMode, shares: patch.shares ?? expense.shares })
+  const shares = validateShares(ledger, { amountCents, payerId, participantIds, splitMode, shares: patch.shares ?? expense.shares, currency })
   Object.assign(expense, {
-    title, category, amountCents, payerId, participantIds: [...new Set(participantIds)], splitMode, shares,
+    title, category, currency, amountCents, payerId, participantIds: [...new Set(participantIds)], splitMode, shares,
     note: patch.note === undefined ? expense.note : String(patch.note).slice(0, 300),
     date, updatedAt: new Date().toISOString()
   })
@@ -233,22 +342,87 @@ function ledgerOf(input) {
   return {}
 }
 
+/**
+ * 把一笔支出的金额与分摊折算到基准币种。
+ * 每个参与人的分摊单独折算后再相加，可能与「先合计再折算」差一两分；
+ * 这里以「逐人折算」为准，并把这个差额显式报告出来，而不是假装没有。
+ */
+/**
+ * 一笔支出在「基准币种」下的合计与每个人的应承担额。
+ * - `total` 把整笔金额一次性折算，是官方口径（界面显示与结算判断都用它）。
+ * - `shares` 为了让每个人的分摊加起来等于 total，按比例重新分配：
+ *   先按四舍五入给出初始值，再把差额逐分补/扣到分摊最多的人身上，做到分毫不差。
+ * - `missing` 为 true 时 total 与 shares 都是 null：缺汇率就明确算不出来，绝不按 1 折算。
+ */
+export function convertExpense(expense, ledger) {
+  const base = baseCurrencyOf(ledger)
+  const rates = ratesOf(ledger)
+  const code = currencyOfExpense(expense, ledger)
+  const shares = expenseShares(expense)
+  if (code === base) {
+    return { currency: code, base, total: expense.amountCents, shares, missing: false, reason: '', drift: 0 }
+  }
+  const converted = toBaseAmount(expense.amountCents, code, rates, base)
+  if (converted.value === null) {
+    return { currency: code, base, total: null, shares: null, missing: true, reason: converted.reason, drift: 0 }
+  }
+  const total = converted.value
+  const entries = Object.entries(shares)
+  const convertedShares = {}
+  let assigned = 0
+  for (const [id, units] of entries) {
+    const one = toBaseAmount(units, code, rates, base)
+    if (one.value === null) {
+      return { currency: code, base, total: null, shares: null, missing: true, reason: one.reason, drift: 0 }
+    }
+    convertedShares[id] = one.value
+    assigned += one.value
+  }
+  // 把逐人折算产生的差额补平，保证「各人分摊之和 = 整笔折算金额」。
+  let delta = total - assigned
+  const order = [...entries].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+  while (delta !== 0 && order.length) {
+    let moved = false
+    for (const [id] of order) {
+      if (delta === 0) break
+      const step = delta > 0 ? 1 : -1
+      const next = convertedShares[id] + step
+      if (next < 0) continue
+      convertedShares[id] = next
+      delta -= step
+      moved = true
+    }
+    if (!moved) break
+  }
+  return { currency: code, base, total, shares: convertedShares, missing: false, reason: '', drift: total - assigned }
+}
+
 // paid / share / net：net 为正表示应收，为负表示应付。所有人的 net 合计为 0。
+// 所有金额都已折算到账本基准币种；缺汇率的那一笔不计入合计，另存为 missing 列表。
 export function ledgerBalances(input) {
   const ledger = ledgerOf(input)
+  const base = baseCurrencyOf(ledger)
   const members = Array.isArray(ledger.members) ? ledger.members : []
   const expenses = Array.isArray(ledger.expenses) ? ledger.expenses : []
   const settlements = Array.isArray(ledger.settlements) ? ledger.settlements : []
   const totals = new Map(members.map(member => [member.id, { id: member.id, name: member.name, paid: 0, share: 0, transferred: 0, received: 0 }]))
   let expenseTotal = 0
+  const missing = []
+  const missingCodes = new Set()
   for (const expense of expenses) {
-    expenseTotal += expense.amountCents
+    const converted = convertExpense(expense, ledger)
+    if (converted.missing) {
+      // 缺汇率：这一笔完全不参与分账，单独报出来，避免用错误数字凑出一个「已结清」。
+      missing.push({ id: expense.id, title: expense.title, currency: converted.currency, amountCents: expense.amountCents, reason: converted.reason })
+      missingCodes.add(converted.currency)
+      continue
+    }
+    expenseTotal += converted.total
     const payer = totals.get(expense.payerId)
-    if (payer) payer.paid += expense.amountCents
-    const shares = expenseShares(expense)
-    for (const [id, cents] of Object.entries(shares)) {
+    if (payer) payer.paid += converted.total
+    for (const [id, units] of Object.entries(converted.shares)) {
       const entry = totals.get(id)
-      if (entry) entry.share += cents
+      if (entry) entry.share += units
     }
   }
   for (const settlement of settlements) {
@@ -263,10 +437,14 @@ export function ledgerBalances(input) {
   })
   const remainingSum = rows.reduce((sum, row) => sum + row.remaining, 0)
   return {
+    base,
     rows,
     expenseTotal,
+    missing,
+    missingCodes: [...missingCodes],
+    complete: missing.length === 0,
     settlementTotal: settlements.reduce((sum, item) => sum + item.amountCents, 0),
-    settled: remainingSum === 0 && rows.every(row => row.remaining === 0),
+    settled: missing.length === 0 && remainingSum === 0 && rows.every(row => row.remaining === 0),
     remainingSum
   }
 }
@@ -292,8 +470,10 @@ export function suggestedTransfers(balances) {
 // 结算记录只表示“在应用内登记了一次转账”，不表示实际付款已完成。
 // 只有同时满足“方向一致（收款人垫付）”“金额已覆盖该方向全部未结算垫付”时，
 // 才把这些支出标记为已结算并锁定编辑；部分转账不会锁住任何支出。
+// 外币支出按基准币种的折算值判断是否被覆盖；缺汇率的支出无法判断，一律不锁定。
 export function recordSettlement(route, input) {
   const ledger = ensureLedger(route)
+  const base = baseCurrencyOf(ledger)
   if (!input || typeof input !== 'object') throw new Error('结算信息无效')
   if (!validMemberId(ledger, input.fromId) || !validMemberId(ledger, input.toId)) throw new Error('请选择结算双方')
   if (input.fromId === input.toId) throw new Error('结算双方不能是同一个人')
@@ -303,12 +483,19 @@ export function recordSettlement(route, input) {
     .filter(expense => !settlementCovering(ledger, expense.id))
     .filter(expense => expense.payerId === input.toId
       && expense.shares && (expense.shares[input.fromId] || 0) > 0)
-  const owed = settled.reduce((sum, expense) => sum + (expense.shares[input.fromId] || 0), 0)
-  const coveredExpenseIds = owed > 0 && amountCents >= owed ? settled.map(expense => expense.id) : []
+  const convertedOwed = settled.map(expense => ({
+    expense,
+    owed: (convertExpense(expense, ledger).shares || {})[input.fromId]
+  })).filter(item => Number.isSafeInteger(item.owed) && item.owed > 0)
+  const owed = convertedOwed.reduce((sum, item) => sum + item.owed, 0)
+  const coveredExpenseIds = owed > 0 && amountCents >= owed
+    ? convertedOwed.map(item => item.expense.id)
+    : []
   const settlement = {
     id: createId(),
     fromId: input.fromId,
     toId: input.toId,
+    currency: base,
     amountCents,
     coveredExpenseIds,
     note: typeof input.note === 'string' ? input.note.slice(0, 200) : '',
@@ -359,13 +546,28 @@ export function migrateExpenseSources(route) {
   return changed
 }
 
+/**
+ * 账本摘要。`totalCents` 只汇总基准币种的支出，
+ * 其余币种按币种分别列出（`byCurrency`），绝不把日元和人民币直接相加成一个数。
+ */
 export function ledgerSummary(route) {
   const ledger = readLedger(route)
+  const base = ledger.currency
   const noSourceIds = new Set(ledger.expenses.map(expense => expense.sourceExpenseId).filter(Boolean))
+  const byCurrency = new Map()
+  for (const expense of ledger.expenses) {
+    if (!Number.isSafeInteger(expense.amountCents)) continue
+    const code = currencyOfExpense(expense, ledger)
+    byCurrency.set(code, (byCurrency.get(code) || 0) + expense.amountCents)
+  }
   return {
+    base,
     members: ledger.members.length,
     expenseCount: ledger.expenses.length,
-    totalCents: ledger.expenses.reduce((sum, expense) => sum + (Number.isSafeInteger(expense.amountCents) ? expense.amountCents : 0), 0),
+    totalCents: byCurrency.get(base) || 0,
+    byCurrency: [...byCurrency.entries()]
+      .sort((a, b) => (a[0] === base ? -1 : b[0] === base ? 1 : b[1] - a[1] || a[0].localeCompare(b[0])))
+      .map(([code, units]) => ({ code, amountCents: units })),
     settlementCount: ledger.settlements.length,
     hasLedger: ledger.expenses.length > 0,
     noSourceIds

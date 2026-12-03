@@ -10,6 +10,11 @@ import {
   formatCents,
   createLedger,
   ensureLedger,
+  ratesOf,
+  baseCurrencyOf,
+  currencyOfExpense,
+  setLedgerRate,
+  convertExpense,
   addLedgerMember,
   removeLedgerMember,
   splitEven,
@@ -312,4 +317,208 @@ test('ledger component renders balances, transfers and a settlement disclaimer',
   assert.match(html, /登记结算/);
   assert.equal(trip.ledger.expenses.length, 1);
   assert.equal(trip.ledger.expenses[0].amountCents, 10000);
+});
+
+test('legacy ledgers without currency fields are read as yuan ledgers', () => {
+  // 多币种之前存下来的账本没有 currency / rates，读出来必须仍是人民币，不能报错也不能变成别的币种。
+  const trip = { id: 'r1', title: '旧账本', days: [] };
+  trip.ledger = {
+    version: 1,
+    members: [{ id: 'm0', name: '甲' }, { id: 'm1', name: '乙' }],
+    expenses: [{
+      id: 'e1', title: '旧支出', amountCents: 3000, payerId: 'm0', participantIds: ['m0', 'm1'],
+      splitMode: 'even', shares: { m0: 1500, m1: 1500 }, date: '2026-11-20'
+    }],
+    settlements: []
+  };
+  assert.equal(baseCurrencyOf(trip.ledger), 'CNY');
+  assert.deepEqual(ratesOf(trip.ledger), {});
+  assert.equal(currencyOfExpense(trip.ledger.expenses[0], trip.ledger), 'CNY');
+  const balances = ledgerBalances(trip);
+  assert.equal(balances.base, 'CNY');
+  assert.equal(balances.expenseTotal, 3000);
+  assert.equal(balances.complete, true);
+  assert.equal(balances.missing.length, 0);
+  assert.deepEqual(ledgerSummary(trip).byCurrency, [{ code: 'CNY', amountCents: 3000 }]);
+  // ensureLedger 只补齐字段，不改写已有金额，也不强行改回人民币。
+  const ledger = ensureLedger({ ledger: { ...trip.ledger, currency: 'JPY', rates: {} } });
+  assert.equal(ledger.currency, 'JPY');
+  assert.equal(ledger.expenses[0].amountCents, 3000);
+});
+
+test('mixed currency expenses convert to the base currency for splitting', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  // 在日本花了 1500 円（甲垫付，两人均摊），汇率手工填 0.048。
+  const yen = addLedgerExpense(trip, {
+    title: '拉面', currency: 'JPY', amount: '1500', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20'
+  });
+  assert.equal(yen.currency, 'JPY');
+  assert.equal(yen.amountCents, 1500, '日元按整数保存，不做小数放大');
+  assert.deepEqual(yen.shares, { m0: 750, m1: 750 });
+  assert.equal(ledgerBalances(trip).complete, false);
+  assert.deepEqual(ledgerBalances(trip).missingCodes, ['JPY']);
+
+  setLedgerRate(trip, 'JPY', '0.048');
+  const converted = convertExpense(yen, trip.ledger);
+  assert.equal(converted.total, 7200);
+  assert.deepEqual(converted.shares, { m0: 3600, m1: 3600 });
+  assert.equal(converted.missing, false);
+
+  const balances = ledgerBalances(trip);
+  assert.equal(balances.base, 'CNY');
+  assert.equal(balances.expenseTotal, 7200);
+  assert.equal(balances.rows.find(row => row.id === 'm0').paid, 7200);
+  assert.equal(balances.rows.find(row => row.id === 'm1').share, 3600);
+  assert.equal(balances.rows.find(row => row.id === 'm0').remaining, 3600);
+  assert.equal(balances.rows.find(row => row.id === 'm1').remaining, -3600);
+  assert.equal(balances.complete, true);
+  // 每个人的分摊折算后必须与整笔折算金额严格相等，否则余额会差一两分。
+  assert.equal(converted.shares.m0 + converted.shares.m1, converted.total);
+});
+
+test('converted shares always add up to the converted amount', () => {
+  const trip = tripWithMembers(['甲', '乙', '丙']);
+  setLedgerRate(trip, 'JPY', '0.048');
+  // 1001 円三人均摊：整笔折算 1001 × 0.048 = 48.048 元 → ¥48.05，三份加起来必须正好是 4805 分。
+  const expense = addLedgerExpense(trip, {
+    title: '便利店', currency: 'JPY', amount: '1001', payerId: 'm0', participantIds: ['m0', 'm1', 'm2'], date: '2026-11-20'
+  });
+  const converted = convertExpense(expense, trip.ledger);
+  assert.equal(converted.total, 4805);
+  assert.equal(Object.values(converted.shares).reduce((sum, value) => sum + value, 0), 4805);
+  const balances = ledgerBalances(trip);
+  assert.equal(balances.expenseTotal, 4805);
+  assert.equal(balances.remainingSum, 0);
+  for (const row of balances.rows) {
+    assert.equal(row.paid - row.share, row.net);
+  }
+});
+
+test('expenses without a rate are excluded from balances instead of counted as 1:1', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  addLedgerExpense(trip, { title: '午饭', amount: '100.00', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20' });
+  addLedgerExpense(trip, { title: '泰式按摩', currency: 'THB', amount: '800.00', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20' });
+
+  const balances = ledgerBalances(trip);
+  assert.equal(balances.complete, false);
+  assert.deepEqual(balances.missingCodes, ['THB']);
+  assert.equal(balances.missing.length, 1);
+  assert.match(balances.missing[0].reason, /缺少 THB → CNY 汇率/);
+  // 缺汇率的那一笔完全不参与合计：不会按 1:1 变成 ¥800 混进来。
+  assert.equal(balances.expenseTotal, 10000);
+  assert.equal(balances.rows.find(row => row.id === 'm0').paid, 10000);
+  assert.equal(balances.settled, false);
+
+  // 补上汇率后正常计入。
+  setLedgerRate(trip, 'THB', '0.2');
+  const after = ledgerBalances(trip);
+  assert.equal(after.complete, true);
+  assert.deepEqual(after.missingCodes, []);
+  assert.equal(after.expenseTotal, 10000 + 16000);
+  assert.equal(after.rows.find(row => row.id === 'm0').paid, 26000);
+  assert.equal(after.rows.find(row => row.id === 'm0').share, 13000);
+
+  // 删掉汇率后立刻退回「不计入」状态，不会留下按旧汇率算出的数字。
+  setLedgerRate(trip, 'THB', '');
+  assert.equal(ledgerBalances(trip).expenseTotal, 10000);
+});
+
+test('summary keeps currencies separate and never adds them together', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  addLedgerExpense(trip, { title: '晚饭', amount: '100.00', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20' });
+  addLedgerExpense(trip, { title: '饭团', currency: 'JPY', amount: '1500', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-21' });
+  addLedgerExpense(trip, { title: '咖啡', currency: 'JPY', amount: '500', payerId: 'm1', participantIds: ['m0', 'm1'], date: '2026-11-21' });
+
+  const summary = ledgerSummary(trip);
+  assert.equal(summary.expenseCount, 3);
+  // 基准币种排在最前，其余按金额排序；totalCents 只有人民币那一份。
+  assert.deepEqual(summary.byCurrency, [
+    { code: 'CNY', amountCents: 10000 },
+    { code: 'JPY', amountCents: 2000 }
+  ]);
+  assert.equal(summary.totalCents, 10000);
+  assert.equal(summary.base, 'CNY');
+});
+
+test('changing an expense currency requires a freshly entered amount', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  const expense = addLedgerExpense(trip, { title: '门票', amount: '100.00', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20' });
+
+  // 只改币种不给金额：等于把 10000 分当成 10000 円，必须报错。
+  assert.throws(() => updateLedgerExpense(trip, expense.id, { currency: 'JPY' }), /更换币种时请重新填写金额/);
+  assert.throws(() => updateLedgerExpense(trip, expense.id, { currency: 'JPY', amount: '' }), /更换币种时请重新填写金额/);
+  // 日元不接受小数。
+  assert.throws(() => updateLedgerExpense(trip, expense.id, { currency: 'JPY', amount: '1500.5' }), /整数/);
+  // 金额与币种精度对不上（金额按新币种解析后与 amountCents 不符）也要拒绝。
+  assert.throws(() => updateLedgerExpense(trip, expense.id, { currency: 'JPY', amountCents: 1500, amount: '2000' }), /金额与币种不匹配/);
+
+  const updated = updateLedgerExpense(trip, expense.id, { currency: 'JPY', amount: '1500' });
+  assert.equal(updated.currency, 'JPY');
+  assert.equal(updated.amountCents, 1500);
+  assert.deepEqual(updated.shares, { m0: 750, m1: 750 });
+  assert.equal(trip.ledger.expenses[0].currency, 'JPY');
+});
+
+test('settling a foreign currency expense covers it in base currency', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  const yen = addLedgerExpense(trip, {
+    title: '民宿', currency: 'JPY', amount: '10000', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20'
+  });
+  setLedgerRate(trip, 'JPY', '0.05');
+  // 10000 円、两人均摊、汇率 0.05：乙欠 5000 円 = ¥250.00。少给 ¥0.01 不锁，给足才锁。
+  const partial = recordSettlement(trip, { fromId: 'm1', toId: 'm0', amount: '249.99', date: '2026-11-21' });
+  assert.deepEqual(partial.coveredExpenseIds, []);
+  revokeSettlement(trip, partial.id);
+
+  const full = recordSettlement(trip, { fromId: 'm1', toId: 'm0', amount: '250.00', date: '2026-11-21' });
+  assert.deepEqual(full.coveredExpenseIds, [yen.id]);
+  assert.equal(full.currency, 'CNY', '结算记录统一记在基准币种上');
+  assert.equal(ledgerBalances(trip).settled, true);
+});
+
+test('foreign expenses with a missing rate are never locked by a settlement', () => {
+  const trip = tripWithMembers(['甲', '乙']);
+  addLedgerExpense(trip, {
+    title: '和牛', currency: 'JPY', amount: '8000', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20'
+  });
+  // 没有汇率时无法判断欠多少，因此不能锁定任何支出。
+  const settlement = recordSettlement(trip, { fromId: 'm1', toId: 'm0', amount: '100.00', date: '2026-11-21' });
+  assert.deepEqual(settlement.coveredExpenseIds, []);
+  assert.equal(ledgerBalances(trip).settled, false);
+  assert.equal(ledgerBalances(trip).complete, false);
+});
+
+test('base currency cannot have a rate and unknown codes are rejected', () => {
+  const trip = tripWithMembers(['甲']);
+  assert.throws(() => setLedgerRate(trip, 'CNY', '1'), /基准币种不需要汇率/);
+  assert.throws(() => setLedgerRate(trip, 'XXX', '1'), /请选择有效的币种/);
+  assert.throws(() => setLedgerRate(trip, 'JPY', '0'), /汇率/);
+  assert.throws(() => setLedgerRate(trip, 'JPY', 'abc'), /汇率/);
+  setLedgerRate(trip, 'JPY', '0.048');
+  assert.deepEqual(ratesOf(trip.ledger), { JPY: '0.048' });
+});
+
+test('ledger component shows per-currency totals and missing rate warnings', async () => {
+  const component = await loadComponent('components/TravelLedger.vue');
+  const trip = tripWithMembers(['张三', '李四']);
+  addLedgerExpense(trip, { title: '海鲜晚餐', amount: '100.00', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-20' });
+  addLedgerExpense(trip, { title: '拉面', currency: 'JPY', amount: '1500', payerId: 'm0', participantIds: ['m0', 'm1'], date: '2026-11-21' });
+  const app = createSSRApp({ render: () => h(component, { route: trip }) });
+  app.use(createPinia());
+  const html = await renderToString(app);
+  // 不同币种分别列出，不合成一个数。
+  assert.match(html, /共 2 笔 · ¥100\.00 · JP¥1500/);
+  assert.match(html, /汇率由你手工填写/);
+  assert.match(html, /未计入余额：缺少 JPY → CNY 汇率/);
+  assert.match(html, /1 JPY =/);
+
+  setLedgerRate(trip, 'JPY', '0.048');
+  const app2 = createSSRApp({ render: () => h(component, { route: trip }) });
+  app2.use(createPinia());
+  const html2 = await renderToString(app2);
+  assert.match(html2, /≈ ¥72\.00（按手工汇率折算）/);
+  assert.doesNotMatch(html2, /未计入余额/);
+  // 余额表按基准币种显示：100 + 72 = 172，两人各 86。
+  assert.match(html2, /<td>¥172\.00<\/td>/);
+  assert.match(html2, /应收 ¥86\.00/);
 });
