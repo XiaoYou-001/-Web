@@ -67,7 +67,7 @@ export default {
 
 <style>
 .feedback-stack { position: fixed; top: 18px; right: 18px; z-index: 10000; width: min(400px, calc(100vw - 36px)); display: grid; gap: 10px; pointer-events: none; text-align: left; }
-.feedback-notice { display: flex; align-items: flex-start; gap: 10px; padding: 15px; border: 1px solid #c5cfe1; border-left: 4px solid #4361ee; border-radius: 8px; background: white; color: #263650; box-shadow: 0 5px 22px #14264426; pointer-events: auto; overflow-wrap: anywhere; }
+.feedback-notice { display: flex; align-items: flex-start; gap: 10px; padding: 15px; border: 1px solid #c5cfe1; border-left: 4px solid #245b49; border-radius: 8px; background: white; color: #263650; box-shadow: 0 5px 22px #14264426; pointer-events: auto; overflow-wrap: anywhere; }
 .feedback-kind { flex-shrink: 0; font-weight: 700; color: #3550ce; }
 .feedback-success { border-left-color: #18734b; } .feedback-success .feedback-kind { color: #18734b; }
 .feedback-error { border-left-color: #b42332; } .feedback-error .feedback-kind { color: #b42332; }
@@ -80,8 +80,8 @@ export default {
 .feedback-dialog h2 { margin: 0 0 16px; font-size: 21px; }
 .feedback-dialog p { margin: 0 0 24px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; }
 .feedback-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.feedback-actions button { padding: 10px 18px; border: 1px solid #c5cfe1; border-radius: 7px; background: #fff; color: #263650; cursor: pointer; }
-.feedback-actions button:last-child { background: #4361ee; border-color: #4361ee; color: white; }
+.feedback-actions button { padding: 10px 18px; border: 1px solid #c5cfe1; border-radius: 7px; background: #fffef9; color: #263650; cursor: pointer; }
+.feedback-actions button:last-child { background: #245b49; border-color: #245b49; color: white; }
 .feedback-actions button.feedback-danger { background: #b42332; border-color: #b42332; }
 .feedback-actions button:focus-visible, .feedback-notice button:focus-visible { outline: 3px solid #5b8af9; outline-offset: 3px; }
 .field-error, .form-error { color: #b42332; font-size: 14px; line-height: 1.5; text-align: left; }

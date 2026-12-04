@@ -149,15 +149,15 @@ function submit() {
 }
 </script>
 <style scoped>
-.meal-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px;border:1px solid #d7e1eb;border-radius:10px;background:#f8fbff;margin:10px 0}
-.meal-target{flex-basis:100%;margin:0;color:#243449}.meal-target small{color:#5c6b7a}
-.meal-form label{display:grid;gap:4px;font-size:13px;color:#3d4f61}
-.meal-form input,.meal-form select,.meal-form button{padding:8px;border:1px solid #c9d6e2;border-radius:6px;max-width:100%}
-.meal-form button{background:#2f6fed;color:#fff;border:none;min-height:38px;cursor:pointer}
+.meal-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px;border:1px solid #e2ded0;border-radius:10px;background:#f8fbff;margin:10px 0}
+.meal-target{flex-basis:100%;margin:0;color:#1d322d}.meal-target small{color:#5c6b7a}
+.meal-form label{display:grid;gap:4px;font-size:13px;color:#53655e}
+.meal-form input,.meal-form select,.meal-form button{padding:8px;border:1px solid #cfc8b6;border-radius:6px;max-width:100%}
+.meal-form button{background:#2f6fed;color:#fffef9;border:none;min-height:38px;cursor:pointer}
 .meal-form button:disabled{opacity:.6;cursor:progress}
-.meal-note{flex:1 1 240px}.meal-confirm{flex-basis:100%;flex-direction:row;align-items:center;gap:8px;color:#a34a00}
+.meal-note{flex:1 1 240px}.meal-confirm{flex-basis:100%;flex-direction:row;align-items:center;gap:8px;color:#a8651a}
 .meal-hint{flex-basis:100%;margin:0;font-size:12px;color:#5c6b7a}
-.meal-error{color:#c92a2a}
+.meal-error{color:#a32d2d}
 [role="status"]{flex-basis:100%;margin:0;font-size:13px;color:#1f6f43}
-.meal-error[role="status"]{color:#c92a2a}
+.meal-error[role="status"]{color:#a32d2d}
 </style>

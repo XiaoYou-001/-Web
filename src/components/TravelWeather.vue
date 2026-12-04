@@ -452,14 +452,14 @@ onBeforeUnmount(() => {
   padding: 5px 9px;
   border: 1px solid #c9d5ee;
   border-radius: 6px;
-  background: #fff;
+  background: #fffef9;
   color: #33405e;
   cursor: pointer;
   font-size: 12px;
 }
 .tw-refresh:disabled,
 .tw-inline-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.tw-inline-btn.primary { background: #4059d6; border-color: #4059d6; color: #fff; }
+.tw-inline-btn.primary { background: #4059d6; border-color: #4059d6; color: #fffef9; }
 .tw-inline-btn.danger { color: #b42318; border-color: #f0c4c0; }
 .tw-state {
   margin: 8px 0;
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
 .tw-card {
   margin: 8px 0;
   padding: 10px 12px;
-  background: #fff;
+  background: #fffef9;
   border: 1px solid #dde5f5;
   border-radius: 8px;
 }
@@ -521,7 +521,7 @@ onBeforeUnmount(() => {
 .tw-activity-list { display: grid; gap: 8px; }
 .tw-activity {
   padding: 8px 10px;
-  background: #fff;
+  background: #fffef9;
   border: 1px solid #e0e7f5;
   border-radius: 8px;
 }
@@ -609,7 +609,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 3px;
   padding: 8px 10px;
-  background: #fff;
+  background: #fffef9;
   border: 1px solid #ecdfc3;
   border-radius: 6px;
   font-size: 13px;

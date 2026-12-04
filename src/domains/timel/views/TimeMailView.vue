@@ -483,7 +483,7 @@ defineExpose({
   padding: 18px 0 56px;
   color: var(--text-main);
 }
-.timel-error { padding: 10px 14px; border-radius: var(--radius-sm); background: #fdecea; color: #8b1a1a; }
+.timel-error { padding: 10px 14px; border-radius: var(--radius-sm); background: #fbf1ee; color: #a32d2d; }
 .now-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-variant-numeric: tabular-nums; }
 
 /* 三栏不等高时不要让信封和邮袋被拉到投递亭的高度，否则会留出大片空白 */
@@ -493,11 +493,11 @@ defineExpose({
 .layout h3 { font-size: 14px; margin: 0 0 8px; }
 
 .zone-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.zone-chip { padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-secondary); font-size: 12px; min-height: 32px; }
-.zone-chip.active { border-color: var(--primary); color: var(--primary); background: #f1f4ff; font-weight: 600; }
+.zone-chip { padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: #fffef9; color: var(--text-secondary); font-size: 12px; min-height: 32px; }
+.zone-chip.active { border-color: var(--primary); color: var(--primary); background: #f1efe6; font-weight: 600; }
 .zone-chip:hover { border-color: var(--primary-2); }
 
-.mark-board { background: #f7f8fc; border-radius: var(--radius); padding: 12px 14px; border: 1px dashed var(--border); }
+.mark-board { background: var(--paper); border-radius: var(--radius); padding: 12px 14px; border: 1px dashed var(--border); }
 .mark-board h3 { font-size: 13px; color: var(--text-main); margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .mark-board dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; }
 .mark-board dt { font-size: 11px; color: var(--text-muted); }
@@ -514,7 +514,7 @@ defineExpose({
 .address { margin-top: 16px; }
 .field-row { display: block; margin-bottom: 10px; }
 .field-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-.field-row input, .field-row select, .topic-row input, .body textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; font-size: 14px; color: var(--text-main); background: #fff; }
+.field-row input, .field-row select, .topic-row input, .body textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; font-size: 14px; color: var(--text-main); background: #fffef9; }
 .field-row input:focus, .field-row select:focus, .body textarea:focus, .topic-row input:focus { outline: 2px solid var(--primary-2); outline-offset: 1px; border-color: var(--primary); }
 .field-error { color: var(--danger); font-size: 12px; margin: 4px 0 8px; }
 .address .field-row input { max-width: 420px; }
@@ -525,8 +525,8 @@ defineExpose({
 
 .delivery { margin-top: 14px; }
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.preset { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--text-secondary); font-size: 12px; min-height: 32px; }
-.preset.active { border-color: var(--primary); color: #fff; background: var(--gradient-primary); }
+.preset { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fffef9; color: var(--text-secondary); font-size: 12px; min-height: 32px; }
+.preset.active { border-color: var(--primary); color: #fffef9; background: var(--gradient-primary); }
 .preset:hover { border-color: var(--primary); }
 .delivery-hint { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 
@@ -534,7 +534,7 @@ defineExpose({
 .submit[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* 信封正面 */
-.cover { position: relative; background: #fbf6ea; border: 1px solid #e3d6b8; border-radius: 6px; padding: 16px 16px 14px; box-shadow: inset 0 0 0 6px #fbf6ea, inset 0 0 0 7px #e9dcbf; }
+.cover { position: relative; background: var(--paper-sunken); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 14px; box-shadow: inset 0 0 0 6px var(--paper-sunken), inset 0 0 0 7px var(--border-strong); }
 .cover-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8a7a55; letter-spacing: .06em; }
 .postmark { border: 1px solid #c9b98f; color: #8a7a55; border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
 .serial { font-variant-numeric: tabular-nums; }
@@ -549,14 +549,14 @@ defineExpose({
 .fields { margin: 12px 0; display: grid; gap: 6px; }
 .fields dt { font-size: 11px; color: #9b8a63; }
 .fields dd { margin: 0; font-size: 13px; color: #2f2a20; font-variant-numeric: tabular-nums; }
-.quoted { margin: 10px 0; padding: 10px 12px; border-left: 3px solid #c9b98f; background: #fffdf7; font-size: 12px; color: #5b5342; line-height: 1.7; }
+.quoted { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--paper-card); font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
 .seal { margin: 12px 0 0; text-align: right; font-size: 12px; color: #7a2f2a; letter-spacing: .2em; font-family: "Songti SC", "SimSun", serif; }
 .envelope-note { font-size: 12px; color: var(--text-muted); margin: 10px 0 0; }
 
 /* 读信 */
 .reading-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; }
 .reading-head .state { color: var(--text-muted); }
-.paper { background: #fffef9; border: 1px solid #ece6d3; border-radius: var(--radius); padding: 16px; }
+.paper { background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 .paper-to { margin: 0 0 4px; font-weight: 700; }
 .paper-meta { margin: 0 0 12px; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .paper-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.85; font-size: 14px; font-family: "Songti SC", "SimSun", serif; color: #2a2a2a; }
@@ -570,10 +570,10 @@ defineExpose({
 .bucket + .bucket { margin-top: 14px; }
 .bucket h3 { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
 .bucket h3 em { font-style: normal; font-size: 11px; color: var(--primary); }
-.badge { display: inline-flex; min-width: 20px; justify-content: center; padding: 0 6px; border-radius: 999px; background: #eef1fb; color: var(--primary); font-size: 11px; font-weight: 600; }
-.letter { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; background: #fff; }
-.letter.unread { border-color: var(--primary); box-shadow: 0 0 0 2px #eef1fb; }
-.letter.sealed { background: #fafaf7; color: var(--text-secondary); }
+.badge { display: inline-flex; min-width: 20px; justify-content: center; padding: 0 6px; border-radius: 999px; background: var(--paper-sunken); color: var(--primary); font-size: 11px; font-weight: 600; }
+.letter { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; background: var(--paper-card); }
+.letter.unread { border-color: var(--primary); box-shadow: none; }
+.letter.sealed { background: var(--paper-sunken); color: var(--text-secondary); }
 .letter-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .letter-top .state { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 .letter-sub { margin: 4px 0; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -589,7 +589,7 @@ defineExpose({
 .decoder h2 { font-size: 15px; margin: 0 0 6px; color: var(--text-secondary); }
 .decoder-note { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; max-width: 760px; }
 .decoder-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
-.decoded { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: #f7f8fc; border: 1px dashed var(--border); font-size: 13px; color: var(--text-main); font-variant-numeric: tabular-nums; }
+.decoded { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: #f8f7f2; border: 1px dashed var(--border); font-size: 13px; color: var(--text-main); font-variant-numeric: tabular-nums; }
 .decoded.invalid { color: var(--text-muted); background: transparent; }
 
 @media (max-width: 1080px) {

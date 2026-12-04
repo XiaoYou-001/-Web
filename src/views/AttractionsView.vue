@@ -312,7 +312,7 @@
         @click="showAttractionDetail(attraction)"
       >
         <div class="card-image">
-          <app-image :src="attraction.image" :alt="attraction.name" />
+          <app-image :src="attraction.image" :alt="attraction.name" loading="eager" />
           <div class="rating-badge">
             <font-awesome-icon :icon="['fas', 'star']" />
             <span>{{ attraction.rating }}</span>
@@ -807,7 +807,7 @@ export default {
 <style scoped>
 .title-link { border:0; padding:0; background:none; color:inherit; font:inherit; text-align:inherit; cursor:pointer; }
 .thumbnail-button { border:0; padding:0; background:none; border-radius:8px; cursor:pointer; flex-shrink:0; }
-.thumbnail-button[aria-pressed="true"] { outline:2px solid var(--primary, #667eea); }
+.thumbnail-button[aria-pressed="true"] { outline:2px solid var(--primary, #204b3e); }
 .attractions-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -826,6 +826,16 @@ export default {
 .filter-trigger[aria-expanded=true] { color:var(--primary); border-color:currentColor; }
 .discovery-toolbar .view-and-actions { width:auto; margin:0; gap:6px; }
 .search-section .filters { background:white; padding:12px; margin-top:8px; border:1px solid var(--border); border-radius:12px; }
+/* 折叠态：reka-ui 会用 --reka-collapsible-content-height 把内容区撑出高度，
+   折叠时归零（不碰 hidden 属性，展开逻辑保持原样）。 */
+.search-section .filters[data-state='closed'] {
+  height: 0 !important;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  overflow: hidden;
+}
 .search-input-wrap {
   flex: 1;
   display: flex;
@@ -840,7 +850,7 @@ export default {
 .search-input-wrap:focus-within {
   border-color: var(--primary);
   box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.12);
-  background: #fff;
+  background: #fffef9;
 }
 
 .search-icon {
@@ -1011,7 +1021,7 @@ export default {
 }
 
 .view-toggle-group .view-btn.active {
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -1020,7 +1030,7 @@ export default {
 .view-and-actions > .btn-compare {
   padding: 8px 14px;
   border: 1px solid var(--primary);
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   border-radius: 999px;
   cursor: pointer;
@@ -1045,7 +1055,7 @@ export default {
 
 .mini-badge {
   background: var(--primary);
-  color: #fff;
+  color: #fffef9;
   border-radius: 999px;
   min-width: 18px;
   height: 18px;
@@ -1064,7 +1074,7 @@ export default {
 
 .action-buttons button {
   padding: 8px 16px;
-  border: 1px solid #ddd;
+  border: 1px solid #e2ded0;
   background: white;
   border-radius: 6px;
   cursor: pointer;
@@ -1077,9 +1087,9 @@ export default {
 
 .btn-recommend {
   padding: 8px 14px;
-  border: 1px solid #ff6b35;
-  background: #fff;
-  color: #ff6b35;
+  border: 1px solid var(--gold);
+  background: var(--paper-card);
+  color: #8a6a34;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.25s;
@@ -1091,12 +1101,14 @@ export default {
 }
 
 .btn-recommend:hover {
-  background: #ff6b35;
-  color: white;
+  background: var(--gold-soft);
+  border-color: #8a6a34;
+  color: #4a3a1c;
 }
 
 .btn-recommend.active {
-  background: #ff6b35;
+  background: #8a6a34;
+  border-color: #8a6a34;
   color: white;
 }
 
@@ -1116,9 +1128,9 @@ export default {
 
 .btn-compare-small {
   padding: 6px 12px;
-  border: 1px solid #4361ee;
+  border: 1px solid #245b49;
   background: white;
-  color: #4361ee;
+  color: #245b49;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.3s;
@@ -1129,12 +1141,12 @@ export default {
 }
 
 .btn-compare-small:hover {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
 .btn-compare-small.active {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
@@ -1149,13 +1161,13 @@ export default {
 
 .loading-spinner {
   text-align: center;
-  color: #666;
+  color: #7d8b85;
 }
 
 .loading-spinner svg {
   font-size: 32px;
   margin-bottom: 15px;
-  color: #4361ee;
+  color: #245b49;
 }
 
 .spinning {
@@ -1172,7 +1184,7 @@ export default {
   text-align: center;
   padding: 56px 20px;
   margin-bottom: 40px;
-  background: #fff;
+  background: #fffef9;
   border: 1px dashed var(--border);
   border-radius: 16px;
 }
@@ -1182,7 +1194,7 @@ export default {
   height: 72px;
   margin: 0 auto 20px;
   border-radius: 50%;
-  background: #edf2ff;
+  background: #f1efe6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1206,7 +1218,7 @@ export default {
 /* 地图视图样式 */
 .map-container {
   position: relative;
-  background: #f8f9fa;
+  background: #f8f7f2;
   border-radius: 12px;
   overflow: hidden;
   margin-bottom: 40px;
@@ -1231,7 +1243,7 @@ export default {
 .map-list li > div:first-child { flex: 1 1 145px; }
 .map-list small { display: block; color: var(--text-secondary); }
 .map-list a { display: inline-flex; align-items: center; min-height: 44px; }
-.map-status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f8f9fa; }
+.map-status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f8f7f2; }
 .map-status h3, .map-status p { margin: 0; }
 .map-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
@@ -1298,11 +1310,11 @@ export default {
 .list-content h3 {
   margin: 0 0 10px;
   font-size: 20px;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .description-preview {
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
   line-height: 1.5;
   margin: 10px 0;
@@ -1329,23 +1341,23 @@ export default {
 }
 
 .list-actions .btn-favorite {
-  background: #f8f9fa;
-  color: #4361ee;
-  border: 1px solid #4361ee;
+  background: #f8f7f2;
+  color: #245b49;
+  border: 1px solid #245b49;
 }
 
 .list-actions .btn-favorite:hover {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
 .list-actions .btn-book {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
 .list-actions .btn-book:hover {
-  background: #3a0ca3;
+  background: #19382c;
 }
 
 .attractions-grid {
@@ -1371,7 +1383,7 @@ export default {
   background: white;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #eef0f6;
+  border: 1px solid #f1efe6;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
   transition: transform 0.3s, box-shadow 0.3s;
   cursor: pointer;
@@ -1379,7 +1391,7 @@ export default {
 
 .attraction-card:hover {
   transform: translateY(-5px);
-  border-color: #e3e7ff;
+  border-color: #e2ded0;
   box-shadow: 0 12px 28px rgba(67, 97, 238, 0.14);
 }
 
@@ -1405,7 +1417,7 @@ export default {
   top: 10px;
   left: 10px;
   background: rgba(20, 24, 40, 0.78);
-  color: #ffd700;
+  color: #b19363;
   padding: 4px 10px;
   border-radius: 20px;
   display: flex;
@@ -1454,7 +1466,7 @@ export default {
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
-  color: #c0392b;
+  color: #a32d2d;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1466,12 +1478,12 @@ export default {
 
 .card-fav:hover {
   transform: scale(1.12);
-  background: #fff;
+  background: #fffef9;
 }
 
 .card-fav.favorited {
-  background: #c0392b;
-  color: #fff;
+  background: #a32d2d;
+  color: #fffef9;
 }
 
 .card-content {
@@ -1483,7 +1495,7 @@ export default {
 .card-content h3 {
   margin: 0 0 10px;
   font-size: 18px;
-  color: #2b2d42;
+  color: #1d322d;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1492,14 +1504,14 @@ export default {
 .location {
   display: flex;
   align-items: center;
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
   margin-bottom: 12px;
 }
 
 .location svg {
   margin-right: 5px;
-  color: #4361ee;
+  color: #245b49;
 }
 
 .tags {
@@ -1510,8 +1522,8 @@ export default {
 }
 
 .tag {
-  background: #edf2ff;
-  color: #4361ee;
+  background: #f1efe6;
+  color: #245b49;
   padding: 3px 10px;
   border-radius: 20px;
   font-size: 12px;
@@ -1536,7 +1548,7 @@ export default {
 
 .original-price {
   font-size: 13px;
-  color: #586475;
+  color: #53655e;
   text-decoration: line-through;
   margin-right: 10px;
 }
@@ -1586,7 +1598,7 @@ export default {
   font-size: 14px;
   color: var(--text-secondary);
   padding: 6px 16px;
-  background: #fff;
+  background: #fffef9;
   border: 1px solid var(--border);
   border-radius: 999px;
 }
@@ -1635,12 +1647,12 @@ export default {
   border: none;
   font-size: 24px;
   cursor: pointer;
-  color: #666;
+  color: #7d8b85;
   z-index: 10;
 }
 
 .close-btn:hover {
-  color: #333;
+  color: #1d322d;
 }
 
 .modal-content {
@@ -1668,7 +1680,7 @@ export default {
   top: 12px;
   padding: 5px 12px;
   border-radius: 999px;
-  color: #fff;
+  color: #fffef9;
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
@@ -1706,7 +1718,7 @@ export default {
 }
 
 .gallery-thumbnails img:hover {
-  border-color: #4361ee;
+  border-color: #245b49;
   transform: translateY(-2px);
 }
 
@@ -1716,7 +1728,7 @@ export default {
 
 .modal-details h2 {
   margin: 0 0 15px;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .meta-info {
@@ -1724,7 +1736,7 @@ export default {
   flex-wrap: wrap;
   gap: 20px;
   margin-bottom: 20px;
-  color: #666;
+  color: #7d8b85;
 }
 
 .meta-info > div {
@@ -1734,7 +1746,7 @@ export default {
 
 .meta-info svg {
   margin-right: 5px;
-  color: #4361ee;
+  color: #245b49;
 }
 
 .current-price {
@@ -1750,7 +1762,7 @@ export default {
 
 .description h3, .highlights h3 {
   margin-bottom: 10px;
-  color: #2b2d42;
+  color: #1d322d;
   font-size: 20px;
 }
 
@@ -1771,7 +1783,7 @@ export default {
 }
 
 .highlights svg {
-  color: #4cc9f0;
+  color: #397660;
   margin-right: 10px;
   margin-top: 3px;
 }
@@ -1797,37 +1809,37 @@ export default {
 }
 
 .btn-favorite {
-  background: #f8f9fa;
-  color: #4361ee;
-  border: 1px solid #4361ee !important;
+  background: #f8f7f2;
+  color: #245b49;
+  border: 1px solid #245b49 !important;
 }
 
 .btn-favorite.favorited {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
 .btn-favorite svg.favorited {
-  color: #ffd700;
+  color: #b19363;
 }
 
 .btn-book {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
 .btn-book:hover {
-  background: #3a0ca3;
+  background: #19382c;
 }
 
 .btn-share {
-  background: #f8f9fa;
-  color: #4361ee;
-  border: 1px solid #4361ee !important;
+  background: #f8f7f2;
+  color: #245b49;
+  border: 1px solid #245b49 !important;
 }
 
 .btn-share:hover {
-  background: #4361ee;
+  background: #245b49;
   color: white;
 }
 
@@ -1835,12 +1847,12 @@ export default {
 .reviews-section {
   margin: 30px 0;
   padding: 20px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #f1efe6;
 }
 
 .reviews-section h3 {
   margin-bottom: 20px;
-  color: #2b2d42;
+  color: #1d322d;
   font-size: 20px;
 }
 
@@ -1866,12 +1878,12 @@ export default {
 }
 
 .rating-stars .star {
-  color: #ffd700;
+  color: #b19363;
   font-size: 18px;
 }
 
 .review-count {
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
 }
 
@@ -1882,7 +1894,7 @@ export default {
 
 .review-item {
   padding: 15px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f1efe6;
 }
 
 .review-item:last-child {
@@ -1911,12 +1923,12 @@ export default {
 
 .reviewer-name {
   font-weight: 500;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .review-date {
   font-size: 12px;
-  color: #586475;
+  color: #53655e;
 }
 
 .review-rating {
@@ -1925,7 +1937,7 @@ export default {
 }
 
 .review-rating .star {
-  color: #ffd700;
+  color: #b19363;
   font-size: 14px;
 }
 
@@ -1958,7 +1970,7 @@ export default {
 .recommendations-section {
   margin: 30px 0;
   padding: 24px;
-  background: linear-gradient(135deg, #f4f6ff 0%, #fdf2f8 100%);
+  background: linear-gradient(135deg, #f1efe6 0%, #fdf2f8 100%);
   border: 1px solid #e8eaff;
   border-radius: 16px;
   animation: viewFade 0.3s ease-out;
@@ -1982,7 +1994,7 @@ export default {
 }
 
 .recommendation-head h3 svg {
-  color: #ffb400;
+  color: #b19363;
 }
 
 .recommendation-head p {
@@ -1994,7 +2006,7 @@ export default {
 
 .recommend-close {
   border: none;
-  background: #fff;
+  background: #fffef9;
   color: var(--text-secondary);
   width: 30px;
   height: 30px;
@@ -2009,7 +2021,7 @@ export default {
 
 .recommend-close:hover {
   background: var(--primary);
-  color: #fff;
+  color: #fffef9;
 }
 
 .recommendations-grid {
@@ -2025,7 +2037,7 @@ export default {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   transition: transform 0.3s, box-shadow 0.3s;
-  border: 1px solid #eef0f6;
+  border: 1px solid #f1efe6;
 }
 
 .recommendation-card:hover {
@@ -2058,7 +2070,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #ffd700;
+  color: #b19363;
   font-size: 14px;
   font-weight: 700;
   background: rgba(20, 24, 40, 0.75);
@@ -2115,12 +2127,12 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #f1efe6;
 }
 
 .compare-header h2 {
   margin: 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .compare-content {
@@ -2135,11 +2147,11 @@ export default {
 .compare-row {
   display: grid;
   grid-template-columns: 150px repeat(auto-fit, minmax(200px, 1fr));
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #f1efe6;
 }
 
 .compare-row.header {
-  background: #f8f9fa;
+  background: #f8f7f2;
   font-weight: bold;
 }
 
@@ -2150,7 +2162,7 @@ export default {
   justify-content: center;
   align-items: center;
   text-align: center;
-  border-right: 1px solid #eee;
+  border-right: 1px solid #f1efe6;
 }
 
 .compare-cell:last-child {
@@ -2172,7 +2184,7 @@ export default {
 .attraction-header h3 {
   margin: 0;
   font-size: 14px;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .btn-remove {
@@ -2204,7 +2216,7 @@ export default {
 
 .compare-cell .original-price {
   font-size: 14px;
-  color: #586475;
+  color: #53655e;
   text-decoration: line-through;
 }
 
@@ -2212,12 +2224,12 @@ export default {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #ffd700;
+  color: #b19363;
 }
 
 .compare-cell .review-count {
   font-size: 12px;
-  color: #666;
+  color: #7d8b85;
   margin-left: 5px;
 }
 
@@ -2229,8 +2241,8 @@ export default {
 }
 
 .compare-cell .tag {
-  background: #edf2ff;
-  color: #4361ee;
+  background: #f1efe6;
+  color: #245b49;
   padding: 2px 6px;
   border-radius: 10px;
   font-size: 10px;
@@ -2374,7 +2386,7 @@ export default {
   
   .compare-cell {
     border-right: none;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #f1efe6;
   }
   
   .compare-cell:last-child {
@@ -2384,7 +2396,7 @@ export default {
 
 /* 价格优惠样式 */
 .view-and-actions .btn-deals {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
   color: white;
   border: none;
   position: relative;
@@ -2397,7 +2409,7 @@ export default {
 }
 
 .btn-deals {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
   color: white;
   border: none;
   padding: 8px 14px;
@@ -2420,7 +2432,7 @@ export default {
 
 .alert-badge {
   background: white;
-  color: #f5576c;
+  color: #a32d2d;
   border-radius: 50%;
   min-width: 20px;
   height: 20px;
@@ -2435,8 +2447,8 @@ export default {
 
 .btn-alert-small {
   padding: 8px 16px;
-  background: #fff;
-  border: 2px solid #e0e0e0;
+  background: #fffef9;
+  border: 2px solid #e2ded0;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s;
@@ -2446,14 +2458,14 @@ export default {
 }
 
 .btn-alert-small:hover {
-  border-color: #f5576c;
+  border-color: #a32d2d;
   background: #fff5f7;
 }
 
 .btn-alert-small.active {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
   color: white;
-  border-color: #f5576c;
+  border-color: #a32d2d;
 }
 
 .deals-modal {
@@ -2477,7 +2489,7 @@ export default {
   display: flex;
   gap: 10px;
   margin-bottom: 25px;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid #f1efe6;
 }
 
 .deals-tabs .tab-btn {
@@ -2487,7 +2499,7 @@ export default {
   border-bottom: 3px solid transparent;
   cursor: pointer;
   font-size: 16px;
-  color: #666;
+  color: #7d8b85;
   transition: all 0.3s;
   display: flex;
   align-items: center;
@@ -2495,8 +2507,8 @@ export default {
 }
 
 .deals-tabs .tab-btn.active {
-  color: #f5576c;
-  border-bottom-color: #f5576c;
+  color: #a32d2d;
+  border-bottom-color: #a32d2d;
 }
 
 .deals-grid {
@@ -2506,7 +2518,7 @@ export default {
 }
 
 .deal-card {
-  border: 1px solid #e0e0e0;
+  border: 1px solid #e2ded0;
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s;
@@ -2529,11 +2541,11 @@ export default {
 
 .deal-content h3 {
   margin: 0 0 10px 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .deal-location, .deal-desc {
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
   margin: 5px 0;
 }
@@ -2548,16 +2560,16 @@ export default {
 .deal-price .current-price {
   font-size: 24px;
   font-weight: bold;
-  color: #f5576c;
+  color: #a32d2d;
 }
 
 .deal-price .original-price {
   text-decoration: line-through;
-  color: #586475;
+  color: #53655e;
 }
 
 .deal-price .discount-badge {
-  background: #f5576c;
+  background: #a32d2d;
   color: white;
   padding: 4px 8px;
   border-radius: 4px;
@@ -2565,7 +2577,7 @@ export default {
 }
 
 .deal-valid {
-  color: #666;
+  color: #7d8b85;
   font-size: 13px;
   display: flex;
   align-items: center;
@@ -2583,25 +2595,25 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 15px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #e2ded0;
   border-radius: 8px;
-  background: #f8f9fa;
+  background: #f8f7f2;
 }
 
 .subscription-item h4 {
   margin: 0 0 5px 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .subscription-item p {
   margin: 3px 0;
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
 }
 
 .sub-date {
   font-size: 12px;
-  color: #586475;
+  color: #53655e;
 }
 
 .subscriptions-toolbar {
@@ -2638,7 +2650,7 @@ export default {
 }
 
 .alert-hint {
-  color: #e67e22;
+  color: #a8651a;
   font-size: 13px;
   margin-top: 4px !important;
 }
@@ -2653,7 +2665,7 @@ export default {
 
 .price-check-results h4 {
   margin: 0 0 6px 0;
-  color: #2b2d42;
+  color: #1d322d;
   font-size: 14px;
 }
 
@@ -2663,7 +2675,7 @@ export default {
 }
 
 .price-check-results li {
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -2677,17 +2689,17 @@ export default {
   font-family: inherit;
 }
 .stat-chip-action.on {
-  background: #fff;
-  color: #c0392b;
+  background: #fffef9;
+  color: #a32d2d;
 }
-.stat-chip-action.on svg { color: #c0392b; }
+.stat-chip-action.on svg { color: #a32d2d; }
 .stat-chip-alert { position: relative; font-family: inherit; }
 .stat-alert-dot {
   position: absolute;
   top: -6px;
   right: -6px;
   background: #ff4757;
-  color: #fff;
+  color: #fffef9;
   border-radius: 999px;
   min-width: 18px;
   height: 18px;
@@ -2712,7 +2724,7 @@ export default {
   gap: 6px;
   padding: 7px 14px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: #fffef9;
   color: var(--text-secondary);
   border-radius: 999px;
   cursor: pointer;
@@ -2725,7 +2737,7 @@ export default {
 .quick-toggle.active {
   background: var(--gradient-primary);
   border-color: transparent;
-  color: #fff;
+  color: #fffef9;
 }
 
 /* 结果概览条 */
@@ -2735,7 +2747,7 @@ export default {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  background: #fff;
+  background: #fffef9;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 16px;
@@ -2754,7 +2766,7 @@ export default {
 .result-chip b { color: var(--text-main); }
 .result-bar-actions { display: flex; gap: 6px; }
 .result-tag {
-  background: #edf2ff;
+  background: #f1efe6;
   color: var(--primary);
   font-size: 12px;
   padding: 3px 10px;
@@ -2768,32 +2780,32 @@ export default {
   justify-content: center;
   padding: 6px !important;
   border: 1px solid var(--border);
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.25s;
 }
-.btn-map-small:hover { background: var(--primary); color: #fff; }
+.btn-map-small:hover { background: var(--primary); color: #fffef9; }
 .btn-map {
   padding: 8px 14px;
   border: 1px solid var(--primary);
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.25s;
 }
-.btn-map:hover { background: var(--primary); color: #fff; }
+.btn-map:hover { background: var(--primary); color: #fffef9; }
 
 /* 详情弹窗：加入行程 */
 .btn-itinerary {
-  background: #f8f9fa;
-  color: #764ba2;
+  background: #f8f7f2;
+  color: #19382c;
   border: 1.5px solid #a78bfa !important;
 }
-.btn-itinerary:hover { background: linear-gradient(135deg,#667eea 0%, #764ba2 100%); color: #fff; }
-.btn-itinerary.added { background: linear-gradient(135deg,#667eea 0%, #764ba2 100%); color: #fff; }
+.btn-itinerary:hover { background: linear-gradient(135deg,#204b3e 0%, #19382c 100%); color: #fffef9; }
+.btn-itinerary.added { background: linear-gradient(135deg,#204b3e 0%, #19382c 100%); color: #fffef9; }
 
 .itinerary-hint {
   margin-top: 12px;
@@ -2811,7 +2823,7 @@ export default {
 .itinerary-hint svg { color: #2f9e44; }
 
 /* 同类推荐 */
-.related-section { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #eee; }
+.related-section { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #f1efe6; }
 .related-section h3 {
   margin: 0 0 4px;
   color: var(--text-main);
@@ -2828,8 +2840,8 @@ export default {
   gap: 14px;
 }
 .related-card {
-  background: #fff;
-  border: 1px solid #eef0f6;
+  background: #fffef9;
+  border: 1px solid #f1efe6;
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
@@ -2840,7 +2852,7 @@ export default {
 .related-body { padding: 10px 12px; }
 .related-body h4 { margin: 0 0 8px; font-size: 14px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .related-meta { display: flex; align-items: center; justify-content: space-between; }
-.related-rating { display: flex; align-items: center; gap: 4px; color: #ffb400; font-size: 13px; font-weight: 600; }
+.related-rating { display: flex; align-items: center; gap: 4px; color: #b19363; font-size: 13px; font-weight: 600; }
 .related-price { color: #ff4757; font-size: 14px; font-weight: 700; }
 
 /* 比较弹窗新字段 */
@@ -2852,7 +2864,7 @@ export default {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
+  color: #fffef9;
 }
 .cmp-free { background: linear-gradient(135deg,#36d1dc 0%, #5b86e5 100%); }
 .cmp-hot { background: linear-gradient(135deg,#ff512f 0%, #dd2476 100%); }
@@ -2865,7 +2877,229 @@ export default {
   .result-bar { flex-direction: column; align-items: flex-start; }
 }
 .btn-recommend:not(.active) { color: #a63b13; }
-.btn-recommend:hover:not(.active), .btn-recommend.active, .discount { background: #983d20; color: white; }
+.btn-recommend:hover:not(.active), .btn-recommend.active { background: #983d20; color: white; }
 .tags .tag { color: #304b9e; }
 .title-link { min-height: 44px; }
+
+/* ════════════════════════════════════════════════════════════
+   宣纸体系覆写层
+   —— 统一主色/背景/卡片/字重，消除本页遗留的紫蓝 SaaS 观感。
+   所有规则置于文件末尾，以便在同一 scoped 块内覆盖前面的声明。
+   ════════════════════════════════════════════════════════════ */
+
+/* 1. 页面底色与标题 */
+.attractions-container {
+  background: transparent;
+  color: var(--text-main);
+  padding-top: 8px;
+}
+
+.discovery-heading {
+  padding: 26px 0 14px;
+}
+
+.discovery-heading h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.discovery-heading span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* 2. 工具栏：原作的白块改成宣纸卡，去掉厚重投影 */
+.search-section {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+/* 折叠态：reka-ui 会给内容区写内联 height，用于展开动画；
+   这里只固定高度，组件的 hidden 仍负责真正隐藏。 */
+.search-section:has(.filters[data-state='closed']) .filters { height: 0 !important; }
+
+/* 折叠态：只保留工具栏，去掉整块卡片的描边与内边距 */
+.search-section:has([data-state='closed']),
+.search-section:not(:has(.filters)) {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.search-input-wrap {
+  border: 1px solid var(--border-strong);
+  background: var(--paper-card);
+  border-radius: var(--radius-sm);
+}
+
+.search-input-wrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(36, 91, 73, 0.12);
+}
+
+.search-btn,
+.filter-trigger,
+.view-btn {
+  border-radius: var(--radius-sm);
+}
+
+.search-btn {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border: 1px solid var(--primary);
+}
+
+.search-btn:hover {
+  background: var(--primary-3);
+}
+
+.view-btn.active,
+.view-btn[aria-pressed='true'] {
+  background: var(--primary) !important;
+  color: var(--text-on-primary) !important;
+  border-color: var(--primary) !important;
+}
+
+/* 3. 卡片：米白底 + 墨色描边 + 无投影，悬停只动描边 */
+.attraction-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: none;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.attraction-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: none;
+}
+
+.card-image {
+  background: var(--paper-sunken);
+}
+
+.attraction-card .card-content h3,
+.attraction-card h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* 4. 徽记：热门/免费不再是彩虹渐变，改用墨绿与金色 */
+.hot-badge {
+  background: var(--primary-3);
+  color: var(--gold-soft);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.free-badge {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  box-shadow: none;
+}
+
+.discount {
+  background: var(--primary-3);
+  color: var(--gold-soft);
+}
+
+.rating-badge {
+  background: rgba(25, 56, 44, 0.82);
+  color: var(--gold-soft);
+}
+
+/* 5. 价格与标签 */
+.card-content .price,
+.card-content .price-current,
+.related-price {
+  color: var(--primary-3);
+}
+
+.card-content .tag,
+.attraction-card .tag {
+  background: var(--paper-sunken);
+  border: 1px solid var(--border);
+  color: var(--primary-2);
+}
+
+/* 结果概览条：与卡片一样走纸面 + 细描边，不再浮起 */
+.result-bar {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+/* 6. 分页 / 收藏 / 比较 */
+.attraction-card .card-fav {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.attraction-card .card-fav.favorited {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.btn-compare-small,
+.btn-alert-small {
+  border-color: var(--border-strong);
+  color: var(--primary);
+  background: var(--paper-card);
+  border-radius: var(--radius-sm);
+}
+
+.btn-compare-small:hover,
+.btn-alert-small:hover {
+  border-color: var(--primary);
+  background: var(--paper-sunken);
+}
+
+.pagination button,
+.page-btn {
+  background: var(--paper-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.pagination button.active,
+.page-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.pagination button:hover:not(:disabled),
+.page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* 「推荐」排序按钮：从橙红改为金色描边，与徽记体系一致 */
+.btn-recommend {
+  background: var(--paper-card);
+  border: 1px solid var(--gold);
+  color: var(--primary-3);
+  border-radius: var(--radius-sm);
+}
+
+.btn-recommend:not(.active) {
+  color: var(--primary-3);
+}
+
+.btn-recommend:hover:not(.active),
+.btn-recommend.active {
+  background: var(--primary-3);
+  border-color: var(--primary-3);
+  color: var(--gold-soft);
+}
 </style>

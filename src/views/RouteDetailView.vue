@@ -216,12 +216,12 @@
           <svg class="itinerary-map" viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet" role="img" aria-label="行程行程顺序">
             <defs>
               <linearGradient id="routeMapBg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#eef2ff"/>
+                <stop offset="0%" stop-color="#f1efe6"/>
                 <stop offset="100%" stop-color="#f7f2ff"/>
               </linearGradient>
               <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#667eea"/>
-                <stop offset="100%" stop-color="#f7971e"/>
+                <stop offset="0%" stop-color="#204b3e"/>
+                <stop offset="100%" stop-color="#b19363"/>
               </linearGradient>
             </defs>
             <rect x="0" y="0" width="100" height="70" rx="4" fill="url(#routeMapBg)"/>
@@ -233,8 +233,8 @@
             </g>
             <polyline :points="mapPlan.path" fill="none" stroke="url(#lineGrad)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
             <g v-for="(n, i) in mapPlan.nodes" :key="n.key" class="map-node" :class="{ dimmed: activeMapDay !== null && activeMapDay !== n.di }">
-              <circle :cx="n.x" :cy="n.y" r="3.2" :fill="n.color" stroke="#fff" stroke-width="0.7"/>
-              <text :x="n.x" :y="n.y + 1.1" text-anchor="middle" font-size="3" fill="#fff" font-weight="700">{{ i + 1 }}</text>
+              <circle :cx="n.x" :cy="n.y" r="3.2" :fill="n.color" stroke="#fffef9" stroke-width="0.7"/>
+              <text :x="n.x" :y="n.y + 1.1" text-anchor="middle" font-size="3" fill="#fffef9" font-weight="700">{{ i + 1 }}</text>
               <text :x="n.x" :y="n.y - 4" text-anchor="middle" font-size="2.8" fill="#5b647b">{{ n.label }}</text>
             </g>
           </svg>
@@ -607,19 +607,19 @@ export default {
       if (!ctx) throw new Error('canvas 不可用')
 
       const grad = ctx.createLinearGradient(0, 0, W, H)
-      grad.addColorStop(0, '#667eea'); grad.addColorStop(1, '#764ba2')
+      grad.addColorStop(0, '#204b3e'); grad.addColorStop(1, '#19382c')
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, W, H)
 
       // 装饰圆
       ctx.globalAlpha = 0.12
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = '#fffef9'
       ctx.beginPath(); ctx.arc(W - 40, 80, 220, 0, Math.PI * 2); ctx.fill()
       ctx.beginPath(); ctx.arc(-60, H - 100, 240, 0, Math.PI * 2); ctx.fill()
       ctx.globalAlpha = 1
 
       // 标题
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = '#fffef9'
       ctx.textAlign = 'left'
       ctx.font = 'bold 58px "PingFang SC","Microsoft YaHei",sans-serif'
       wrapText(ctx, r.title || '旅行旅行', W - P * 2, P, 78, 62)
@@ -649,7 +649,7 @@ export default {
         ctx.fillStyle = 'rgba(255,255,255,0.16)'
         ctx.fill()
         ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.stroke()
-        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'
+        ctx.fillStyle = '#fffef9'; ctx.textAlign = 'center'
         ctx.font = 'bold 40px "PingFang SC","Microsoft YaHei",sans-serif'
         ctx.fillText(s.value, x + bw / 2, y + 58)
         ctx.font = '24px "PingFang SC","Microsoft YaHei",sans-serif'
@@ -662,7 +662,7 @@ export default {
       y += 170
       const daysList = (Array.isArray(r.days) ? r.days : []).filter(d => (d.activities || []).length)
       if (daysList.length) {
-        ctx.fillStyle = '#ffffff'
+        ctx.fillStyle = '#fffef9'
         ctx.font = 'bold 34px "PingFang SC","Microsoft YaHei",sans-serif'
         ctx.fillText('每日行程', P, y); y += 46
         const maxDays = 6
@@ -735,7 +735,7 @@ export default {
     const detailView = ref('schedule') // schedule | map
     const activeMapDay = ref(null) // 高亮的某天（null = 全部）
 
-    const DAY_PALETTE = ['#667eea', '#764ba2', '#f7971e', '#2bb3a3', '#e0535b', '#3f7de0', '#8e6bd8', '#d95cb3']
+    const DAY_PALETTE = ['#204b3e', '#19382c', '#b19363', '#397660', '#e0535b', '#3f7de0', '#8e6bd8', '#d95cb3']
     const dayColor = di => DAY_PALETTE[di % DAY_PALETTE.length]
 
     // 序列化坐标的确定性哈希，保证同一旅行每次布局稳定
@@ -1099,7 +1099,7 @@ export default {
   min-height: 260px;
   background-size: cover;
   background-position: center;
-  color: #fff;
+  color: #fffef9;
   display: flex;
   flex-direction: column;
   box-shadow: 0 12px 34px rgba(0,0,0,0.18);
@@ -1116,7 +1116,7 @@ export default {
 .back-btn, .fav-btn {
   border: 1px solid rgba(255,255,255,0.25);
   background: rgba(255,255,255,0.12);
-  color: #fff;
+  color: #fffef9;
   border-radius: 999px;
   padding: 8px 16px;
   cursor: pointer;
@@ -1129,7 +1129,7 @@ export default {
 }
 .back-btn:hover { background: rgba(255,255,255,0.25); }
 .fav-btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
-.fav-btn .favorited { color: #ff6b6b; }
+.fav-btn .favorited { color: #a32d2d; }
 .hero-info {
   position: relative; z-index: 2;
   padding: 8px 24px 24px;
@@ -1145,7 +1145,7 @@ export default {
   margin-bottom: 12px;
 }
 .hero-badge.done { background: rgba(40,167,69,0.88); }
-.hero-info h1 { margin: 0 0 8px; color: #fff; font-size: 28px; text-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+.hero-info h1 { margin: 0 0 8px; color: #fffef9; font-size: 28px; text-shadow: 0 2px 10px rgba(0,0,0,0.4); }
 .hero-sub { margin: 0 0 12px; color: rgba(255,255,255,0.92); font-size: 14px; display: flex; align-items: center; gap: 6px; }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -1169,8 +1169,8 @@ export default {
 }
 .progress-label { font-size: 13px; opacity: 0.9; flex-shrink: 0; }
 .progress-track { flex: 1; height: 8px; background: rgba(255,255,255,0.25); border-radius: 8px; overflow: hidden; }
-.progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #fff 0%, #4cc9f0 100%); transition: width 0.4s; }
-.progress-fill.full { background: #28a745; }
+.progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #fffef9 0%, #397660 100%); transition: width 0.4s; }
+.progress-fill.full { background: #2f7a4f; }
 .progress-value { font-weight: 700; font-size: 14px; }
 
 /* 概览条 */
@@ -1181,7 +1181,7 @@ export default {
   margin: 20px 0;
 }
 .ov-item {
-  background: #fff;
+  background: #fffef9;
   border-radius: 14px;
   padding: 16px;
   box-shadow: var(--shadow-card);
@@ -1195,7 +1195,7 @@ export default {
 
 /* 编辑器 */
 .editor {
-  background: #fff;
+  background: #fffef9;
   border-radius: 20px;
   box-shadow: var(--shadow-card);
   padding: 24px;
@@ -1212,34 +1212,34 @@ export default {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #fffef9;
   cursor: pointer;
   transition: all 0.2s;
   text-align: left;
 }
-.day-tab:hover { border-color: var(--primary-2); background: #f6f8ff; }
-.day-tab.active { border-color: transparent; background: var(--gradient-primary); color: #fff; box-shadow: 0 4px 14px rgba(102,126,234,0.3); }
+.day-tab:hover { border-color: var(--primary-2); background: #f1efe6; }
+.day-tab.active { border-color: transparent; background: var(--gradient-primary); color: #fffef9; box-shadow: 0 4px 14px rgba(102,126,234,0.3); }
 .day-badge {
   width: 32px; height: 32px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 10px;
-  background: #eef0f6; color: var(--text-secondary);
+  background: #f1efe6; color: var(--text-secondary);
   font-weight: 700; font-size: 13px;
 }
-.day-tab.active .day-badge { background: rgba(255,255,255,0.25); color: #fff; }
+.day-tab.active .day-badge { background: rgba(255,255,255,0.25); color: #fffef9; }
 .day-info { display: flex; flex-direction: column; }
 .day-date { font-weight: 600; font-size: 14px; }
 .day-count { font-size: 12px; opacity: 0.8; }
 .day-add-tab {
   padding: 10px;
-  border: 2px dashed var(--border-strong, #ccd3e8);
+  border: 2px dashed var(--border-strong, #cfc8b6);
   border-radius: 12px;
   background: transparent;
   color: var(--primary-2);
   cursor: pointer;
   font-size: 16px;
 }
-.day-add-tab:hover { border-color: var(--primary-2); background: #f6f8ff; }
+.day-add-tab:hover { border-color: var(--primary-2); background: #f1efe6; }
 
 /* 当天面板 */
 .day-panel {
@@ -1279,7 +1279,7 @@ export default {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #fffef9;
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 .activity-row:hover { border-color: var(--primary-2); box-shadow: var(--shadow-card); }
@@ -1307,7 +1307,7 @@ export default {
 .row-desc {
   border: none; outline: none;
   font-size: 13px; color: var(--text-muted);
-  background: #f7f9ff;
+  background: #f1efe6;
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -1317,14 +1317,14 @@ export default {
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: #fffef9;
   color: var(--text-muted);
   cursor: pointer;
   font-size: 12px;
   transition: all 0.15s;
 }
-.icon-action:hover:not(:disabled) { color: var(--primary); border-color: var(--primary-2); background: #f4f6ff; }
-.icon-action.delete:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); background: #fff4f4; }
+.icon-action:hover:not(:disabled) { color: var(--primary); border-color: var(--primary-2); background: #f1efe6; }
+.icon-action.delete:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); background: #fbf1ee; }
 .icon-action:disabled { opacity: 0.35; cursor: not-allowed; }
 
 .day-empty {
@@ -1346,20 +1346,20 @@ export default {
   outline: none;
 }
 .add-quick input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(67,97,238,0.1); }
-.suggestion-box { background: #fafbff; border: 1px dashed var(--border-strong, #ccd3e8); border-radius: 12px; padding: 12px 14px; }
+.suggestion-box { background: #fafbff; border: 1px dashed var(--border-strong, #cfc8b6); border-radius: 12px; padding: 12px 14px; }
 .suggestion-title { margin: 0 0 10px; font-size: 13px; color: var(--primary-2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .suggestion-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .suggestion-chip {
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: #fffef9;
   color: var(--text-secondary);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.15s;
 }
-.suggestion-chip:hover { border-color: var(--primary-2); color: var(--primary); background: #f4f6ff; }
+.suggestion-chip:hover { border-color: var(--primary-2); color: var(--primary); background: #f1efe6; }
 
 /* 底部操作 */
 .detail-actions {
@@ -1368,18 +1368,18 @@ export default {
   flex-wrap: wrap;
 }
 .btn-ghost {
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
-  border: 1px solid var(--border-strong, #d8ddf0);
+  border: 1px solid var(--border-strong, #cfc8b6);
 }
-.btn-ghost:hover { border-color: var(--primary-2); background: #f4f6ff; }
+.btn-ghost:hover { border-color: var(--primary-2); background: #f1efe6; }
 
 /* —— 视图切换标签 —— */
 .detail-tabs {
   display: inline-flex;
   gap: 6px;
   padding: 5px;
-  background: #eef0f6;
+  background: #f1efe6;
   border-radius: 14px;
   margin-bottom: 18px;
 }
@@ -1396,7 +1396,7 @@ export default {
   transition: all 0.2s;
 }
 .detail-tabs button.active {
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
@@ -1404,7 +1404,7 @@ export default {
 /* —— 日程面板 / 地图面板（替代原 .editor 卡片） —— */
 .schedule-panel,
 .map-panel {
-  background: #fff;
+  background: #fffef9;
   border-radius: 20px;
   box-shadow: var(--shadow-card);
   padding: 24px;
@@ -1424,7 +1424,7 @@ export default {
   height: auto;
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px var(--border);
-  background: #f4f6ff;
+  background: #f1efe6;
 }
 .map-node {
   transition: opacity 0.25s;
@@ -1437,7 +1437,7 @@ export default {
   padding: 7px 14px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: #fffef9;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
@@ -1445,7 +1445,7 @@ export default {
   transition: all 0.15s;
 }
 .legend-chip:hover { border-color: var(--primary-2); color: var(--primary); }
-.legend-chip.active { background: #f4f6ff; border-color: var(--primary-2); color: var(--primary); }
+.legend-chip.active { background: #f1efe6; border-color: var(--primary-2); color: var(--primary); }
 .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .legend-hint { margin: 0; font-size: 12.5px; color: var(--text-muted); width: 100%; }
 .map-empty {
@@ -1458,7 +1458,7 @@ export default {
 /* —— 预算明细 —— */
 .budget-panel,
 .calendar-panel {
-  background: #fff;
+  background: #fffef9;
   border-radius: 20px;
   box-shadow: var(--shadow-card);
   padding: 24px;
@@ -1475,17 +1475,17 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: #f6f8ff;
+  background: #f1efe6;
   border: 1px solid var(--border);
 }
-.budget-summary-card.total { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; }
-.budget-summary-card.per-person { background: linear-gradient(135deg, #f7971e, #ffc53d); color: #fff; border: none; }
+.budget-summary-card.total { background: linear-gradient(135deg, #204b3e, #19382c); color: #fffef9; border: none; }
+.budget-summary-card.per-person { background: linear-gradient(135deg, #b19363, #ffc53d); color: #fffef9; border: none; }
 .bs-label { font-size: 13px; opacity: 0.9; }
 .budget-summary-card.total .bs-label { color: rgba(255,255,255,0.9); }
 .budget-summary-card.per-person .bs-label { color: rgba(255,255,255,0.92); }
 .bs-value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.budget-summary-card.total .bs-value { color: #fff; }
-.budget-summary-card.per-person .bs-value { color: #fff; }
+.budget-summary-card.total .bs-value { color: #fffef9; }
+.budget-summary-card.per-person .bs-value { color: #fffef9; }
 .bs-note { font-size: 12px; opacity: 0.8; }
 .budget-summary-card.per-person .bs-note { color: rgba(255,255,255,0.85); }
 .budget-row-head {
@@ -1505,10 +1505,10 @@ export default {
   width: 28px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
   border: none; border-radius: 8px;
-  background: #eef0f6; color: var(--text-secondary);
+  background: #f1efe6; color: var(--text-secondary);
   cursor: pointer; font-size: 12px;
 }
-.persons-stepper button:hover:not(:disabled) { background: var(--primary); color: #fff; }
+.persons-stepper button:hover:not(:disabled) { background: var(--primary); color: #fffef9; }
 .persons-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 .persons-num { min-width: 32px; text-align: center; font-weight: 700; font-size: 16px; }
 .budget-days { display: flex; flex-direction: column; gap: 12px; }
@@ -1517,7 +1517,7 @@ export default {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #fffef9;
 }
 .budget-day-row.unset { opacity: 0.7; }
 .bd-left { display: flex; align-items: center; gap: 12px; min-width: 150px; }
@@ -1525,15 +1525,15 @@ export default {
   width: 36px; height: 36px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 10px;
-  background: var(--gradient-primary); color: #fff;
+  background: var(--gradient-primary); color: #fffef9;
   font-weight: 700; font-size: 13px;
 }
 .bd-info { display: flex; flex-direction: column; }
 .bd-date { font-weight: 600; font-size: 14px; }
 .bd-activities { font-size: 12px; color: var(--text-muted); }
 .bd-bars { flex: 1; }
-.bd-track { height: 8px; background: #eef0f6; border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
-.bd-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #667eea, #f7971e); transition: width 0.4s; }
+.bd-track { height: 8px; background: #f1efe6; border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+.bd-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #204b3e, #b19363); transition: width 0.4s; }
 .bd-meta { display: flex; justify-content: flex-end; }
 .bd-amount { font-size: 13px; font-weight: 600; color: var(--primary); }
 .bd-amount.muted { color: var(--text-muted); font-weight: normal; }
@@ -1563,7 +1563,7 @@ export default {
 .legend-sample { display: inline-flex; align-items: center; gap: 6px; }
 .legend-sample i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend-sample.travel i { background: var(--gradient-primary); }
-.legend-sample.today i { background: #f7971e; border-radius: 50%; }
+.legend-sample.today i { background: #b19363; border-radius: 50%; }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -1582,8 +1582,8 @@ export default {
   color: var(--text-main);
 }
 .cal-cell.out { opacity: 0; }
-.cal-cell.today { background: #f7971e; color: #fff; font-weight: 700; }
-.cal-cell.travel { background: var(--gradient-primary); color: #fff; font-weight: 700; }
+.cal-cell.today { background: #b19363; color: #fffef9; font-weight: 700; }
+.cal-cell.travel { background: var(--gradient-primary); color: #fffef9; font-weight: 700; }
 .cal-daynum { line-height: 1; }
 .cal-dot {
   position: absolute; bottom: 5px;
@@ -1595,12 +1595,12 @@ export default {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 14px;
   border: 1px solid var(--border); border-radius: 10px;
-  background: #fff;
+  background: #fffef9;
 }
 .cds-badge {
   width: 30px; height: 30px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 8px; background: #eef0f6; color: var(--text-secondary);
+  border-radius: 8px; background: #f1efe6; color: var(--text-secondary);
   font-weight: 700; font-size: 12px;
 }
 .cds-date { flex: 1; font-size: 13.5px; color: var(--text-secondary); }
@@ -1649,8 +1649,8 @@ export default {
 .place-suggestions li { padding: 6px 10px; cursor: pointer; font-size: 13px; }
 .place-suggestions li:hover { background: #edf5f0; }
 .place-confirmed { font-size: 13px; color: #2a7a4a; margin: 4px 0; }
-.place-confirmed button { background: none; border: none; color: #999; cursor: pointer; font-size: 14px; }
+.place-confirmed button { background: none; border: none; color: #7d8b85; cursor: pointer; font-size: 14px; }
 .calc-hint { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
 .link-btn { background: none; border: none; color: #3e529e; cursor: pointer; text-decoration: underline; padding: 0; font-size: 12px; }
-.link-btn:hover { color: #667eea; }
+.link-btn:hover { color: #204b3e; }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <div class="register-container">
     <div class="register-brand">
-      <div class="brand-logo">✈️</div>
+      <div class="brand-logo" aria-hidden="true">◈</div>
       <h1>智绘旅游</h1>
       <p class="brand-slogan">加入我们，智行未来</p>
     </div>
@@ -129,22 +129,25 @@ export default {
 /* 背景装饰光斑 */
 .register-brand {
   text-align: center;
-  color: #fff;
+  color: #fffef9;
   margin-bottom: 12px;
   position: relative;
   z-index: 1;
 }
 
 .brand-logo {
-  font-size: 28px;
-  margin-bottom: 8px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+  font-size: 22px;
+  line-height: 1;
+  color: var(--gold);
+  margin-bottom: 10px;
+  filter: none;
 }
 
 .register-brand h1 {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: 34px;
-  color: #fff;
+  color: #fffef9;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   letter-spacing: 2px;
 }
@@ -185,7 +188,7 @@ export default {
 .tabs {
   display: flex;
   margin: 20px 0;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid #e2ded0;
 }
 
 .tabs button {
@@ -228,7 +231,7 @@ export default {
 
 .footer {
   margin-top: 20px;
-  color: #666;
+  color: #7d8b85;
 }
 
 .footer a {

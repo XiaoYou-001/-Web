@@ -25,9 +25,12 @@
     <div class="content">
       <section class="planner">
         <div class="planner-copy">
+          <p class="eyebrow">下一步</p>
           <h2>我的行程</h2>
-          <p>{{ travel.routes.length ? '接着安排你的下一段旅程。' : '选好目的地和日期，让 AI 帮你安排每天的路线。' }}</p>
-          <router-link class="plan-link" to="/routes">规划行程 <span aria-hidden="true">→</span></router-link>
+          <p class="lede">{{ travel.routes.length ? '接着安排你的下一段旅程。' : '选好目的地和日期，让 AI 帮我们安排每天的路线。' }}</p>
+          <router-link class="plan-link" to="/routes">
+            规划行程 <span aria-hidden="true">→</span>
+          </router-link>
         </div>
         <div class="itinerary" v-if="travel.routes.length">
           <h3>继续规划</h3>
@@ -36,9 +39,10 @@
           </router-link>
         </div>
         <div v-else class="assistant-link">
+          <p class="eyebrow">还没有行程</p>
           <h3>旅行助手</h3>
           <p>出发前，聊聊当地怎么玩。</p>
-          <router-link to="/customer-service">咨询旅行助手 ↗</router-link>
+          <router-link to="/customer-service">咨询旅行助手 <span aria-hidden="true">↗</span></router-link>
         </div>
       </section>
       <TravelTools />
@@ -94,29 +98,89 @@ export default {
 </script>
 
 <style scoped>
-.home { background: #f8f7f2; color: #1d322d; text-align: left; }
+.home { background: var(--paper); color: var(--text-main); text-align: left; }
 .home a { color: inherit; text-decoration: none; }
 .home button { font: inherit; cursor: pointer; }
 .topbar, .content { width: min(1200px, 91%); margin-inline: auto; }
 .topbar, .actions, .user-chip { display:flex; align-items:center; }
 .topbar { min-height:64px; justify-content:space-between; }
 .actions { gap:14px; font-size:14px; }
-.brand { font-size:20px; }
-.brand-mark { color:#946e3e; }
-.link-primary,.icon-btn { background:#203d35; color:white !important; border:0; border-radius:30px; padding:7px 15px; }
+.brand { font-size:20px; font-family: var(--font-serif); font-weight: 600; }
+.brand-mark { color: var(--gold); }
+.link-primary,.icon-btn { background: var(--primary); color: var(--text-on-primary) !important; border:0; border-radius:30px; padding:7px 15px; }
+.link-primary:hover,.icon-btn:hover { background: var(--primary-3); }
 .user-chip { gap:8px; }
 .avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; }
-.username { max-width:24vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.planner { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:30px; padding:clamp(36px,5vw,68px) 0; }
-.planner h2 { margin:0; font-size:clamp(30px,4vw,50px); }
-.planner p { color:#53655e; }
-.plan-link { display:inline-block; padding:10px 18px; background:#204b3e; color:white !important; border-radius:24px; }
-.itinerary,.assistant-link { border-left:2px solid #b19363; padding-left:24px; }
-.planner h3 { margin:0; }
-.assistant-link a { text-decoration:underline; }
-.stop { display:flex; gap:12px; padding:8px 0; overflow-wrap:anywhere; }
-footer { padding-bottom:24px; font-size:12px; color:#59675d; }
+
+/* —— 我的行程区块：从"两行字的薄块"升级成一段有层次的版面 —— */
+.planner {
+  display:grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items:start;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(40px, 6vw, 84px) 0 clamp(32px, 4vw, 56px);
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.planner-copy h2 { margin:0; font-family: var(--font-serif); font-size:clamp(32px, 4.4vw, 54px); font-weight:600; letter-spacing:-0.03em; }
+.planner-copy .lede { margin: 14px 0 22px; max-width: 26em; color: var(--text-secondary); font-size: 16px; line-height: 1.75; }
+.plan-link {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 22px;
+  background: var(--primary);
+  color: var(--text-on-primary) !important;
+  border-radius:30px;
+  font-size: 15px;
+  transition: background .18s ease;
+}
+.plan-link:hover { background: var(--primary-3); }
+
+.itinerary,.assistant-link {
+  border-left:2px solid var(--gold);
+  padding: 6px 0 6px 24px;
+  background: linear-gradient(90deg, rgba(177,147,99,.06), transparent 70%);
+}
+.itinerary h3,.assistant-link h3 {
+  margin:0 0 10px;
+  font-family: var(--font-serif);
+  font-size:22px;
+  font-weight:600;
+}
+.assistant-link p:not(.eyebrow) { margin: 0 0 14px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.assistant-link a { color: var(--primary); border-bottom: 1px solid var(--gold); padding-bottom: 2px; font-size: 14px; }
+.assistant-link a:hover { color: var(--primary-3); }
+.itinerary .stop {
+  display:flex; gap:12px; align-items:baseline;
+  padding:10px 0;
+  border-bottom:1px dashed var(--border);
+  overflow-wrap:anywhere;
+}
+.itinerary .stop:last-child { border-bottom:0; }
+.itinerary .stop small { color: var(--text-muted); font-size:12px; min-width: 5.5em; }
+.itinerary .stop b { font-weight: 500; }
+footer {
+  margin-top: 12px;
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--border);
+  font-size:12px;
+  color: var(--text-muted);
+}
 @media (max-width: 680px) {
   .planner { grid-template-columns: 1fr; }
+  /* 首页自带极简顶栏（logo + 我的 + 退出），在窄屏需要更紧凑的间距，
+     并把「继续规划」这类次级入口收进小号下划线样式 */
+  .topbar { min-height: 52px; width: min(1200px, 92%); }
+  .brand { font-size: 17px; }
+  .actions { gap: 8px; font-size: 13px; }
+  .avatar { width: 26px; height: 26px; }
+  .icon-btn { padding: 6px 12px; }
 }
 </style>

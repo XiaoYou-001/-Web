@@ -878,12 +878,12 @@ export default {
 /* 全局样式 */
 .ticket-view-container {
   min-height: 100vh;
-  background: linear-gradient(180deg, #f2f4ff 0%, #f5f7fa 45%);
+  background: transparent;
 }
 
 /* 页面头部 */
 .banner {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #204b3e 0%, #19382c 100%);
   color: white;
   text-align: center;
   padding: 60px 20px;
@@ -911,18 +911,18 @@ export default {
 /* 现代化的 el-tabs 外观 */
 .ticket-tabs :deep(.el-tabs--border-card) {
   border-color: var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  box-shadow: none;
 }
 
 .ticket-tabs :deep(.el-tabs--border-card > .el-tabs__header) {
-  background-color: #f8f9ff;
+  background-color: #f1efe6;
 }
 
 .ticket-tabs :deep(.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active) {
   color: var(--primary);
-  background-color: #fff;
+  background-color: #fffef9;
 }
 
 .ticket-tabs :deep(.el-tabs--border-card > .el-tabs__header .el-tabs__item:not(.is-disabled):hover) {
@@ -931,20 +931,21 @@ export default {
 
 /* 搜索区域 */
 .search-section {
-  background-color: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: var(--paper-card);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: none;
   margin-bottom: 30px;
 }
 
 .search-section h2 {
-  color: #1f2937;
+  color: #1d322d;
   margin-bottom: 24px;
   font-size: 22px;
   font-weight: 600;
   padding-bottom: 12px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid #e2ded0;
 }
 
 /* 表单样式 */
@@ -971,7 +972,7 @@ export default {
   justify-content: center;
   width: 40px;
   height: 40px;
-  background-color: #f3f4f6;
+  background-color: #f1efe6;
   border-radius: 50%;
   cursor: pointer;
   margin: auto 0;
@@ -979,7 +980,7 @@ export default {
 }
 
 .swap-btn:hover {
-  background-color: #e5e7eb;
+  background-color: #e2ded0;
   transform: rotate(180deg);
 }
 
@@ -1003,7 +1004,7 @@ export default {
 }
 
 .results-header h3 {
-  color: #1f2937;
+  color: #1d322d;
   font-size: 20px;
   font-weight: 600;
 }
@@ -1016,7 +1017,7 @@ export default {
 /* 出行结果卡片 */
 .result-card {
   margin-bottom: 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e2ded0;
   transition: all 0.3s ease;
 }
 
@@ -1057,7 +1058,7 @@ export default {
 .time-point {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: #1d322d;
   min-width: 80px;
 }
 
@@ -1078,7 +1079,7 @@ export default {
 
 .line {
   height: 2px;
-  background: linear-gradient(90deg, var(--primary) 0%, rgba(67, 97, 238, 0.25) 100%);
+  background: var(--paper-sunken);
   position: relative;
   flex: 1;
 }
@@ -1111,9 +1112,9 @@ export default {
   top: 50%;
   transform: translateY(-50%);
   color: var(--primary);
-  background: #fff;
+  background: #fffef9;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px #fffef9;
   line-height: 1;
 }
 
@@ -1125,7 +1126,7 @@ export default {
 
 .station {
   font-size: 14px;
-  color: #6b7280;
+  color: #7d8b85;
 }
 
 .duration {
@@ -1151,9 +1152,9 @@ export default {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
-  color: #6b7280;
+  color: #7d8b85;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #e2ded0;
 }
 
 /* 景区结果网格 */
@@ -1164,7 +1165,7 @@ export default {
 }
 
 .scenic-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e2ded0;
   border-radius: 8px;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -1205,7 +1206,7 @@ export default {
 .scenic-name {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: #1d322d;
   margin: 0;
   flex: 1;
   margin-right: 8px;
@@ -1217,7 +1218,7 @@ export default {
 
 .scenic-city {
   font-size: 14px;
-  color: #6b7280;
+  color: #7d8b85;
   margin-bottom: 12px;
 }
 
@@ -1234,7 +1235,7 @@ export default {
   align-items: center;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #e2ded0;
 }
 
 .ticket-price {
@@ -1255,12 +1256,12 @@ export default {
 }
 
 .detail-section h3 {
-  color: #1f2937;
+  color: #1d322d;
   font-size: 18px;
   font-weight: 600;
   margin-bottom: 16px;
   padding-bottom: 8px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid #e2ded0;
 }
 
 .detail-grid {
@@ -1277,13 +1278,13 @@ export default {
 
 .detail-item label {
   font-size: 14px;
-  color: #6b7280;
+  color: #7d8b85;
   font-weight: 500;
 }
 
 .detail-item span {
   font-size: 16px;
-  color: #1f2937;
+  color: #1d322d;
 }
 
 .remaining-highlight {
@@ -1305,13 +1306,13 @@ export default {
 .price-table td {
   padding: 12px;
   text-align: left;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e2ded0;
 }
 
 .price-table th {
-  background-color: #f9fafb;
+  background-color: #f8f7f2;
   font-weight: 600;
-  color: #6b7280;
+  color: #7d8b85;
 }
 
 .add-passenger-btn {
@@ -1327,7 +1328,7 @@ export default {
 
 .quantity-label {
   font-size: 14px;
-  color: #4b5563;
+  color: #53655e;
 }
 
 .qty-btn {
@@ -1335,7 +1336,7 @@ export default {
   height: 28px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
-  background: #fff;
+  background: #fffef9;
   color: #374151;
   font-size: 16px;
   line-height: 1;
@@ -1344,7 +1345,7 @@ export default {
 }
 
 .qty-btn:hover:not(:disabled) {
-  background: #f1f5f9;
+  background: #f1efe6;
 }
 
 .qty-btn:disabled {
@@ -1396,7 +1397,7 @@ export default {
 .scenic-description {
   font-size: 14px;
   line-height: 1.6;
-  color: #4b5563;
+  color: #53655e;
   margin-bottom: 20px;
 }
 
@@ -1416,25 +1417,25 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background-color: #f9fafb;
+  background-color: #f8f7f2;
   border-radius: 8px;
   transition: all 0.3s ease;
 }
 
 .ticket-option:hover {
-  background-color: #f3f4f6;
+  background-color: #f1efe6;
 }
 
 .ticket-info h4 {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: #1d322d;
   margin-bottom: 4px;
 }
 
 .ticket-info p {
   font-size: 14px;
-  color: #6b7280;
+  color: #7d8b85;
   margin: 0;
 }
 
@@ -1532,8 +1533,8 @@ export default {
 .ticket-view-container .banner { width:min(1200px,90%); margin:0 auto; padding:16px 0 4px; background:none; color:var(--text-main); text-align:left; }
 .banner .banner-content h1 { margin:0; font-size:clamp(23px,3vw,32px); }
 .ticket-view-container .demo-notice { width:min(1200px,90%); margin:0 auto 12px; font-size:13px; text-align:left; }
-.ticket-view-container { --el-color-primary: #245ab3; --el-text-color-secondary: #566273; }
+.ticket-view-container { --el-color-primary: #245b49; --el-text-color-secondary: #566273; }
 .ticket-view-container :deep(.el-tabs__item:not(.is-active)) { color: #49586a; }
-.ticket-view-container :deep(.el-button--primary) { --el-button-bg-color: #245ab3; --el-button-hover-bg-color: #19498f; }
+.ticket-view-container :deep(.el-button--primary) { --el-button-bg-color: #245b49; --el-button-hover-bg-color: #19498f; }
 .ticket-view-container :deep(.el-button--success) { --el-button-bg-color: #286933; --el-button-hover-bg-color: #1f5728; }
 </style>

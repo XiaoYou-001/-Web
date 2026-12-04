@@ -113,7 +113,7 @@ export default {
 <style scoped>
 .share-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #204b3e 0%, #19382c 100%);
   padding: 40px 20px;
   display: flex;
   justify-content: center;
@@ -130,31 +130,31 @@ export default {
 
 .share-empty {
   text-align: center;
-  color: #666;
+  color: #7d8b85;
   padding: 40px 0;
 }
 
-.share-empty h1 { color: #333; margin-bottom: 12px; }
+.share-empty h1 { color: #1d322d; margin-bottom: 12px; }
 .share-empty p { line-height: 1.7; margin-bottom: 24px; }
 
 .share-header {
   text-align: center;
   margin-bottom: 28px;
   padding-bottom: 20px;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid #f1efe6;
 }
 
-.share-header h1 { color: #333; margin: 0 0 8px; }
-.share-dates { color: #596575; margin: 4px 0; }
-.share-budget { color: #4055a7; font-weight: 500; margin: 6px 0 0; }
+.share-header h1 { color: #1d322d; margin: 0 0 8px; }
+.share-dates { color: #53655e; margin: 4px 0; }
+.share-budget { color: #245b49; font-weight: 500; margin: 6px 0 0; }
 
 .share-day {
   padding: 16px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f1efe6;
 }
 
-.share-day h2 { color: #4055a7; font-size: 1.1rem; margin: 0 0 12px; }
-.share-day h2 span { color: #596575; font-weight: normal; font-size: 0.9rem; }
+.share-day h2 { color: #245b49; font-size: 1.1rem; margin: 0 0 12px; }
+.share-day h2 span { color: #53655e; font-weight: normal; font-size: 0.9rem; }
 
 .activity-list { list-style: none; padding: 0; margin: 0; }
 
@@ -168,18 +168,18 @@ export default {
 .activity-time {
   flex-shrink: 0;
   min-width: 60px;
-  color: #4055a7;
+  color: #245b49;
   font-weight: 500;
   padding-top: 2px;
 }
 
 .activity-body { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.activity-title { color: #333; }
-.activity-desc { color: #596575; font-size: 0.9rem; margin-top: 4px; }
+.activity-title { color: #1d322d; }
+.activity-desc { color: #53655e; font-size: 0.9rem; margin-top: 4px; }
 
 .day-budget { color: #b06ab3; font-size: 0.9rem; margin-top: 8px; }
 
-.share-hint { color: #596575; text-align: center; padding: 20px 0; }
+.share-hint { color: #53655e; text-align: center; padding: 20px 0; }
 
 .share-actions {
   display: flex;
@@ -199,21 +199,21 @@ export default {
 }
 
 .btn-home {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #204b3e 0%, #19382c 100%);
   color: white;
 }
 
 .btn-copy {
-  background: #eef0ff;
-  color: #4055a7;
-  border: 2px solid #667eea;
+  background: #f1efe6;
+  color: #245b49;
+  border: 2px solid #204b3e;
 }
 
 .btn-home:hover, .btn-copy:hover { transform: translateY(-2px); }
 
 .share-note {
   text-align: center;
-  color: #596575;
+  color: #53655e;
   font-size: 0.8rem;
   margin-top: 20px;
 }

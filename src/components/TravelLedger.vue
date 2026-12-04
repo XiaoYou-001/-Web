@@ -523,10 +523,10 @@ async function removeRate(row) {
 }
 </script>
 <style scoped>
-.ledger { border: 1px solid #d7e1eb; background: #fff; border-radius: 12px; padding: 14px; margin: 12px 0; color: #243449; }
+.ledger { border: 1px solid #e2ded0; background: #fffef9; border-radius: 12px; padding: 14px; margin: 12px 0; color: #1d322d; }
 summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.summary-meta { font-weight: 500; font-size: 13px; color: #4b647d; }
-.hint { font-size: 12px; color: #4b647d; background: #f6f9fc; border-radius: 8px; padding: 8px 10px; }
+.summary-meta { font-weight: 500; font-size: 13px; color: #53655e; }
+.hint { font-size: 12px; color: #53655e; background: #f6f9fc; border-radius: 8px; padding: 8px 10px; }
 .block { margin: 14px 0; padding-top: 10px; border-top: 1px dashed #dde6ef; }
 .block h3 { font-size: 15px; margin: 0 0 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 8px 0; }
@@ -534,16 +534,16 @@ summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap
 label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 label.grow { flex: 1; min-width: 180px; }
 label.check { flex-direction: row; align-items: center; gap: 6px; }
-input, select, button { font: inherit; padding: 7px 9px; border: 1px solid #c7d3e0; border-radius: 8px; background: #fff; max-width: 100%; }
+input, select, button { font: inherit; padding: 7px 9px; border: 1px solid #c7d3e0; border-radius: 8px; background: #fffef9; max-width: 100%; }
 button { cursor: pointer; }
-.btn { background: #eef3fb; }
-.btn.primary { background: #243449; color: #fff; border-color: #243449; }
-.ghost { background: transparent; border-color: #d7e1eb; }
+.btn { background: #f1efe6; }
+.btn.primary { background: #1d322d; color: #fffef9; border-color: #1d322d; }
+.ghost { background: transparent; border-color: #e2ded0; }
 .link { border: 0; background: none; padding: 2px 0; color: #245a9c; text-decoration: underline; }
-.danger-text { color: #c92a2a; }
-.muted { color: #546374; font-size: 12px; }
+.danger-text { color: #a32d2d; }
+.muted { color: #53655e; font-size: 12px; }
 fieldset { border: 1px solid #e2eaf2; border-radius: 10px; padding: 8px 10px; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 10px; }
-legend { font-size: 12px; color: #4b647d; padding: 0 4px; }
+legend { font-size: 12px; color: #53655e; padding: 0 4px; }
 .share-input { width: 92px; }
 .converted { font-size: 12px; color: #1c7c54; margin: 2px 0 0; }
 .missing-rates {
@@ -557,20 +557,20 @@ legend { font-size: 12px; color: #4b647d; padding: 0 4px; }
 .rate-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
 .rate-list li { display: inline-flex; align-items: center; gap: 8px; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 6px 0 0; }
-.chips li { background: #eef3fb; border-radius: 999px; padding: 4px 10px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.chips li { background: #f1efe6; border-radius: 999px; padding: 4px 10px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
 .expenses, .transfers, .settlements { list-style: none; padding: 0; margin: 8px 0; }
 .expenses li { border-top: 1px solid #eef2f7; padding: 8px 0; }
 .expense-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .amount { font-weight: 700; }
-.split { font-size: 12px; color: #4b647d; margin: 4px 0; }
-.tag { font-size: 12px; background: #eef3fb; border-radius: 999px; padding: 2px 8px; color: #3d5771; }
+.split { font-size: 12px; color: #53655e; margin: 4px 0; }
+.tag { font-size: 12px; background: #f1efe6; border-radius: 999px; padding: 2px 8px; color: #3d5771; }
 .tag.settled { background: #e6f4ea; color: #215c3d; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table-wrap { overflow-x: auto; }
 th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #eef2f7; }
-th { font-size: 12px; color: #4b647d; font-weight: 600; }
+th { font-size: 12px; color: #53655e; font-weight: 600; }
 .receivable { color: #1f7a4d; font-weight: 600; }
-.payable { color: #c92a2a; font-weight: 600; }
+.payable { color: #a32d2d; font-weight: 600; }
 .transfers li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #eef2f7; font-size: 13px; }
 .settlements li { padding: 6px 0; border-top: 1px solid #eef2f7; font-size: 13px; }
 .import { margin-top: 8px; }

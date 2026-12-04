@@ -40,4 +40,4 @@ async function calculate(index){
 watch([dayIndex,mode],()=>{controller?.abort();busy.value=false;message.value=''})
 onBeforeUnmount(()=>{disposed=true;controller?.abort()})
 </script>
-<style scoped>.travel-map{border:1px solid #ccddeb;padding:16px;border-radius:10px;margin:12px 0}.travel-map label{margin-right:12px}.travel-map select,.travel-map button{padding:8px}summary{cursor:pointer}article{border-top:1px solid #ddd;margin-top:12px}</style>
+<style scoped>.travel-map{border:1px solid #ccddeb;padding:16px;border-radius:10px;margin:12px 0}.travel-map label{margin-right:12px}.travel-map select,.travel-map button{padding:8px}summary{cursor:pointer}article{border-top:1px solid #e2ded0;margin-top:12px}</style>

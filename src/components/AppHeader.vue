@@ -2,7 +2,7 @@
   <header class="app-header">
     <div class="header-inner">
       <router-link to="/" class="brand">
-        <span class="brand-logo">✈️</span>
+        <span class="brand-logo" aria-hidden="true">◈</span>
         <span class="brand-name">智绘旅游</span>
       </router-link>
 
@@ -99,10 +99,9 @@ export default {
   position: sticky;
   top: 0;
   z-index: 500;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(248, 247, 242, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .header-inner {
@@ -125,49 +124,71 @@ export default {
 }
 
 .brand-logo {
-  font-size: 24px;
+  font-size: 17px;
+  color: var(--gold);
+  line-height: 1;
 }
 
 .brand-name {
-  font-size: 18px;
-  font-weight: 700;
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
 }
 
 .main-nav {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex: 1;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.main-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
+  padding: 8px 12px;
   color: var(--text-secondary);
   font-size: 14px;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color 0.18s ease;
+}
+
+/* 选中态用墨绿文字 + 金色下划线，不用实心色块 */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.18s ease;
 }
 
 .nav-link:hover {
-  background: #f1f4ff;
   color: var(--primary);
 }
 
 .nav-link.active {
-  background: var(--gradient-primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.35);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.nav-link.active::after {
+  transform: scaleX(1);
 }
 
 .header-actions {
@@ -189,7 +210,7 @@ export default {
 }
 
 .user-chip:hover {
-  background: #f1f4ff;
+  background: var(--paper-sunken);
 }
 
 .user-avatar {
@@ -197,7 +218,7 @@ export default {
   height: 34px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--primary-2);
+  border: 1px solid var(--border-strong);
 }
 
 .user-name {
@@ -213,9 +234,9 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
   cursor: pointer;
@@ -231,32 +252,62 @@ export default {
   padding: 8px 16px;
   border-radius: var(--radius-sm);
   font-size: 14px;
+  color: var(--text-main);
   text-decoration: none;
 }
 
+.btn-link:hover {
+  color: var(--primary);
+}
+
 .btn-register {
-  background: var(--gradient-primary);
-  color: #fff;
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.btn-register:hover {
+  background: var(--primary-3);
+  color: var(--text-on-primary);
 }
 
 /* 移动端适配 */
 @media (max-width: 768px) {
-  .header-inner { flex-wrap: wrap; height: auto; padding-block: 8px; }
-  .main-nav { order: 3; flex-basis: 100%; padding: 4px 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
-  .header-actions { margin-left: auto; }
-  .header-inner { gap: 12px; padding: 0 12px; }
-  .brand-name { display: none; }
+  .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 8px;
+    gap: 8px 12px;
+    /* 两行布局：第一行品牌+操作、第二行导航，行内各自居中 */
+    align-content: center;
+  }
+  .main-nav {
+    order: 3;
+    flex-basis: 100%;
+    padding: 4px 0;
+    display: grid;
+    /* 9 个入口在窄屏排 5 列 × 2 行，每格约 68px，中文标签可完整显示不被省略号裁掉 */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    row-gap: 0;
+  }
+  .header-actions { margin-left: auto; align-self: center; }
+  .header-inner { padding: 0 12px; }
+  /* 375px 下保留品牌名：◈ 智绘旅游 是页头唯一可辨识的品牌锚点 */
+  .brand-name { display: inline; font-size: 15px; }
+  .brand-logo { font-size: 14px; }
+  .brand { gap: 5px; }
   .user-name { display: none; }
-  .nav-link span { display: inline; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .nav-link span { display: inline; font-size: 10.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* 扩大移动端导航/按钮点击区域（≥ 40px 触控目标） */
   .nav-link {
-    padding: 8px 2px;
+    padding: 6px 2px;
     min-width: 0;
-    min-height: 44px;
+    min-height: 42px;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     justify-content: center;
   }
+  .nav-link::after { left: 22%; right: 22%; bottom: 2px; }
   .header-actions { gap: 8px; }
   .logout-btn span { display: none; }
   .logout-btn {
@@ -277,6 +328,5 @@ export default {
     min-width: 40px;
     justify-content: center;
   }
-  .main-nav { gap: 2px; }
 }
 </style>

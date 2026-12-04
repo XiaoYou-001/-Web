@@ -116,22 +116,22 @@ function quickSave() {
 </script>
 
 <style scoped>
-.travel-journal { border: 1px solid #d7e1eb; background: #fff; border-radius: 12px; padding: 14px; margin: 12px 0; color: #243449; }
+.travel-journal { border: 1px solid #e2ded0; background: #fffef9; border-radius: 12px; padding: 14px; margin: 12px 0; color: #1d322d; }
 summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0; }
-.summary-meta { font-weight: 500; font-size: 13px; color: #4b647d; }
-.hint { font-size: 12px; color: #546374; }
+.summary-meta { font-weight: 500; font-size: 13px; color: #53655e; }
+.hint { font-size: 12px; color: #53655e; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; margin: 6px 0 10px; }
-.links a { color: #3a5bd9; font-size: 14px; }
+.links a { color: #245b49; font-size: 14px; }
 .entries { margin: 8px 0; padding-left: 20px; display: grid; gap: 8px; }
-.entries p { margin: 2px 0 0; font-size: 13px; color: #4b647d; white-space: pre-wrap; }
+.entries p { margin: 2px 0 0; font-size: 13px; color: #53655e; white-space: pre-wrap; }
 .quick-form { display: grid; gap: 8px; border-top: 1px dashed #dde6ef; padding-top: 10px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .grow { flex: 1; min-width: 160px; }
-input, textarea, button { font: inherit; padding: 7px 9px; border: 1px solid #c7d3e0; border-radius: 8px; background: #fff; max-width: 100%; }
+input, textarea, button { font: inherit; padding: 7px 9px; border: 1px solid #c7d3e0; border-radius: 8px; background: #fffef9; max-width: 100%; }
 button { cursor: pointer; }
-.btn { background: #eef3fb; }
-.btn.primary { background: #243449; border-color: #243449; color: #fff; }
-.muted { color: #546374; font-size: 12px; }
-.error { color: #c92a2a; font-size: 13px; }
+.btn { background: #f1efe6; }
+.btn.primary { background: #1d322d; border-color: #1d322d; color: #fffef9; }
+.muted { color: #53655e; font-size: 12px; }
+.error { color: #a32d2d; font-size: 13px; }
 </style>

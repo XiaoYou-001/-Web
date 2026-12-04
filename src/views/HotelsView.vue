@@ -757,11 +757,11 @@ export default {
 
 <style scoped>
 .suggestion-item { display:block; width:100%; padding:8px; border:0; background:white; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.suggestion-item:hover,.suggestion-item:focus-visible { background:#eef1ff; }
+.suggestion-item:hover,.suggestion-item:focus-visible { background:#f1efe6; }
 /* 基础样式重置 */
 .hotel-booking {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #204b3e 0%, #19382c 100%);
 }
 
 /* 英雄区域 */
@@ -837,20 +837,20 @@ export default {
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
-  color: #666;
+  color: #7d8b85;
   border-radius: 8px 8px 0 0;
   transition: all 0.3s ease;
 }
 
 .tab-btn.active {
   color: var(--primary);
-  background: #f8f9fa;
+  background: #f8f7f2;
   border-bottom: 3px solid var(--primary);
 }
 
 .tab-btn:hover {
   color: var(--primary);
-  background: #f8f9fa;
+  background: #f8f7f2;
 }
 
 /* 搜索内容 */
@@ -878,13 +878,13 @@ export default {
   left: 15px;
   top: 50%;
   transform: translateY(-50%);
-  color: #666;
+  color: #7d8b85;
 }
 
 .search-input input {
   width: 100%;
   padding: 15px 15px 15px 45px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 12px;
   font-size: 16px;
   transition: all 0.3s ease;
@@ -904,7 +904,7 @@ export default {
 }
 
 .date-separator {
-  color: #666;
+  color: #7d8b85;
   font-weight: 600;
 }
 
@@ -924,13 +924,13 @@ export default {
 .price-input {
   flex: 1;
   padding: 12px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 8px;
   text-align: center;
 }
 
 .price-separator {
-  color: #666;
+  color: #7d8b85;
   font-weight: 600;
 }
 
@@ -942,20 +942,20 @@ export default {
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background: #ddd;
+  background: #e2ded0;
   outline: none;
   transition: all 0.3s ease;
 }
 
 .slider:hover {
-  background: #ccc;
+  background: #cfc8b6;
 }
 
 .slider-labels {
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
-  color: #666;
+  color: #7d8b85;
   font-size: 12px;
 }
 
@@ -1001,7 +1001,7 @@ export default {
 .filter-content {
   margin-top: 20px;
   padding: 20px;
-  background: #f8f9fa;
+  background: #f8f7f2;
   border-radius: 12px;
 }
 
@@ -1011,7 +1011,7 @@ export default {
 
 .filter-section h4 {
   margin-bottom: 12px;
-  color: #333;
+  color: #1d322d;
   font-weight: 600;
 }
 
@@ -1026,7 +1026,7 @@ export default {
   align-items: center;
   gap: 5px;
   padding: 8px 16px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1054,7 +1054,7 @@ export default {
   align-items: center;
   gap: 8px;
   padding: 10px 15px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1062,13 +1062,13 @@ export default {
 }
 
 .facility-option.active {
-  border-color: #28a745;
-  background: #28a745;
+  border-color: #2f7a4f;
+  background: #2f7a4f;
   color: white;
 }
 
 .facility-option:hover {
-  border-color: #28a745;
+  border-color: #2f7a4f;
 }
 
 /* 酒店列表容器 */
@@ -1093,7 +1093,7 @@ export default {
 
 .sort-options select {
   padding: 12px 20px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 8px;
   background: white;
   font-size: 14px;
@@ -1196,7 +1196,7 @@ export default {
 .quick-view-btn {
   padding: 12px 24px;
   background: white;
-  color: #333;
+  color: #1d322d;
   border: none;
   border-radius: 25px;
   font-weight: 600;
@@ -1230,11 +1230,11 @@ export default {
 }
 
 .rating-badge {
-  background: #ffc107;
+  background: var(--gold);
 }
 
 .discount-badge {
-  background: #dc3545;
+  background: var(--danger);
 }
 
 .card-content {
@@ -1251,7 +1251,7 @@ export default {
 .hotel-name {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #333;
+  color: #1d322d;
   margin: 0;
   line-height: 1.3;
 }
@@ -1259,7 +1259,7 @@ export default {
 .favorite-btn {
   background: none;
   border: none;
-  color: #ccc;
+  color: #cfc8b6;
   font-size: 1.5rem;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1267,7 +1267,7 @@ export default {
 }
 
 .favorite-btn.active {
-  color: #ff6b6b;
+  color: #a32d2d;
 }
 
 .favorite-btn:hover {
@@ -1289,12 +1289,12 @@ export default {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
 }
 
 .hotel-desc {
-  color: #666;
+  color: #7d8b85;
   line-height: 1.6;
   margin-bottom: 15px;
   display: -webkit-box;
@@ -1315,15 +1315,15 @@ export default {
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  background: #f8f9fa;
+  background: #f8f7f2;
   border-radius: 15px;
   font-size: 12px;
-  color: #666;
+  color: #7d8b85;
 }
 
 .card-content .more-facilities {
   padding: 6px 12px;
-  background: #e9ecef;
+  background: #f1efe6;
   border-radius: 15px;
   font-size: 12px;
   color: #374451;
@@ -1343,18 +1343,18 @@ export default {
 .current-price {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #28a745;
+  color: #2f7a4f;
 }
 
 .price-unit {
   font-size: 1rem;
-  color: #666;
+  color: #7d8b85;
   font-weight: 400;
 }
 
 .original-price {
   font-size: 1rem;
-  color: #586475;
+  color: #53655e;
   text-decoration: line-through;
 }
 
@@ -1385,7 +1385,7 @@ export default {
 
 .page-btn {
   padding: 10px 16px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   background: white;
   border-radius: 8px;
   cursor: pointer;
@@ -1469,13 +1469,13 @@ export default {
 
 .section-header h2 {
   font-size: 2.5rem;
-  color: #333;
+  color: #1d322d;
   margin-bottom: 15px;
 }
 
 .section-header p {
   font-size: 1.2rem;
-  color: #666;
+  color: #7d8b85;
 }
 
 .featured-grid {
@@ -1488,7 +1488,7 @@ export default {
 }
 
 .featured-card {
-  background: #f8f9fa;
+  background: #f8f7f2;
   border-radius: 15px;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -1512,12 +1512,12 @@ export default {
 
 .featured-content h3 {
   font-size: 1.4rem;
-  color: #333;
+  color: #1d322d;
   margin-bottom: 10px;
 }
 
 .featured-content p {
-  color: #666;
+  color: #7d8b85;
   margin-bottom: 15px;
 }
 
@@ -1537,7 +1537,7 @@ export default {
 
 /* 评价区域 */
 .reviews-section {
-  background: #f8f9fa;
+  background: #f8f7f2;
   padding: 80px 0;
 }
 
@@ -1573,11 +1573,11 @@ export default {
 
 .reviewer-info h4 {
   margin: 0 0 5px 0;
-  color: #333;
+  color: #1d322d;
 }
 
 .review-date {
-  color: #586475;
+  color: #53655e;
   font-size: 14px;
 }
 
@@ -1587,7 +1587,7 @@ export default {
 }
 
 .review-text {
-  color: #666;
+  color: #7d8b85;
   line-height: 1.6;
   margin-bottom: 15px;
   font-style: italic;
@@ -1610,7 +1610,7 @@ export default {
 .add-review-section h3 {
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
+  color: #1d322d;
 }
 
 .review-form {
@@ -1627,7 +1627,7 @@ export default {
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #333;
+  color: #1d322d;
   font-weight: 500;
 }
 
@@ -1639,7 +1639,7 @@ export default {
 
 .rating-input .svg-inline--fa {
   font-size: 1.5rem;
-  color: #ccc;
+  color: #cfc8b6;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -1655,7 +1655,7 @@ export default {
 .review-form textarea {
   width: 100%;
   padding: 15px;
-  border: 2px solid #e9ecef;
+  border: 2px solid #f1efe6;
   border-radius: 8px;
   resize: vertical;
   font-family: inherit;
@@ -1686,7 +1686,7 @@ export default {
 
 /* CTA区域 */
 .cta-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #204b3e 0%, #19382c 100%);
   color: white;
   text-align: center;
   padding: 80px 20px;
@@ -1816,7 +1816,7 @@ export default {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f1efe6;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -1861,7 +1861,7 @@ textarea:focus {
 
 .tooltip .tooltiptext {
   visibility: hidden;
-  background-color: #333;
+  background-color: #1d322d;
   color: white;
   text-align: center;
   border-radius: 6px;
@@ -1890,35 +1890,36 @@ textarea:focus {
 }
 
 .btn-deals {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
+  background: var(--paper-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.3s ease;
+  transition: background .2s ease, border-color .2s ease;
   font-weight: 600;
 }
 
 .btn-deals:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+  background: var(--paper-sunken);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .deals-count {
-  background: white;
-  color: #f5576c;
+  background: var(--danger);
+  color: var(--text-on-primary);
   border-radius: 50%;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: bold;
+  font-size: 11.5px;
+  font-weight: 700;
 }
 
 .footer-actions {
@@ -1931,7 +1932,7 @@ textarea:focus {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid #e0e0e0;
+  border: 2px solid #e2ded0;
   background: white;
   cursor: pointer;
   display: flex;
@@ -1941,14 +1942,14 @@ textarea:focus {
 }
 
 .price-alert-btn:hover {
-  border-color: #f5576c;
+  border-color: #a32d2d;
   background: #fff5f7;
 }
 
 .price-alert-btn.subscribed {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
   color: white;
-  border-color: #f5576c;
+  border-color: #a32d2d;
 }
 
 .deals-modal {
@@ -1963,7 +1964,7 @@ textarea:focus {
 
 .deals-modal h2 {
   margin-bottom: 25px;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .deals-grid {
@@ -1974,7 +1975,7 @@ textarea:focus {
 }
 
 .deal-card {
-  border: 1px solid #e0e0e0;
+  border: 1px solid #e2ded0;
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s;
@@ -1997,11 +1998,11 @@ textarea:focus {
 
 .deal-info h3 {
   margin: 0 0 10px 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .deal-location, .deal-desc, .deal-valid {
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
   margin: 5px 0;
   display: flex;
@@ -2019,16 +2020,16 @@ textarea:focus {
 .deal-price .current-price {
   font-size: 24px;
   font-weight: bold;
-  color: #f5576c;
+  color: #a32d2d;
 }
 
 .deal-price .original-price {
   text-decoration: line-through;
-  color: #586475;
+  color: #53655e;
 }
 
 .deal-price .discount {
-  background: #f5576c;
+  background: #a32d2d;
   color: white;
   padding: 4px 8px;
   border-radius: 4px;
@@ -2038,12 +2039,12 @@ textarea:focus {
 .subscriptions-section {
   margin-top: 30px;
   padding-top: 30px;
-  border-top: 2px solid #f0f0f0;
+  border-top: 2px solid #f1efe6;
 }
 
 .subscriptions-section h3 {
   margin-bottom: 15px;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .subscriptions-list {
@@ -2057,19 +2058,19 @@ textarea:focus {
   justify-content: space-between;
   align-items: center;
   padding: 15px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #e2ded0;
   border-radius: 8px;
-  background: #f8f9fa;
+  background: #f8f7f2;
 }
 
 .subscription-item h4 {
   margin: 0 0 5px 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 
 .subscription-item p {
   margin: 3px 0;
-  color: #666;
+  color: #7d8b85;
   font-size: 14px;
 }
 
@@ -2117,7 +2118,7 @@ textarea:focus {
 }
 
 .alert-hint {
-  color: #e67e22;
+  color: #a8651a;
   font-size: 13px;
 }
 
@@ -2181,7 +2182,7 @@ textarea:focus {
 }
 
 .btn-cancel-sm {
-  background: #e0e0e0;
+  background: #e2ded0;
   color: #555;
 }
 
@@ -2198,7 +2199,7 @@ textarea:focus {
 }
 .price-check-results h4 {
   margin: 0 0 6px 0;
-  color: #2b2d42;
+  color: #1d322d;
 }
 .alert-message {
   font-size: 13px;
@@ -2238,7 +2239,7 @@ textarea:focus {
 .stat-num {
   font-size: 1.9rem;
   font-weight: 800;
-  color: #fff;
+  color: #fffef9;
   line-height: 1.1;
   letter-spacing: 0.5px;
 }
@@ -2277,7 +2278,7 @@ textarea:focus {
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: #fff;
+  color: #fffef9;
   background: rgba(255, 255, 255, 0.14);
   padding: 6px 12px;
   border-radius: 20px;
@@ -2288,7 +2289,7 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #fff;
+  background: #fffef9;
   color: var(--primary-3);
   padding: 6px 12px;
   border-radius: 20px;
@@ -2301,7 +2302,7 @@ textarea:focus {
   margin-left: auto;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.5);
-  color: #fff;
+  color: #fffef9;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 0.85rem;
@@ -2314,7 +2315,7 @@ textarea:focus {
 
 .clear-filter-btn:hover {
   background: rgba(255, 255, 255, 0.18);
-  border-color: #fff;
+  border-color: #fffef9;
 }
 
 /* ===== 预订模态框 ===== */
@@ -2336,7 +2337,7 @@ textarea:focus {
 }
 
 .booking-summary {
-  background: linear-gradient(160deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(160deg, #204b3e 0%, #19382c 100%);
   color: white;
   display: flex;
   flex-direction: column;
@@ -2500,7 +2501,7 @@ textarea:focus {
   height: 34px;
   border-radius: 9px;
   border: none;
-  background: #fff;
+  background: #fffef9;
   color: var(--primary);
   font-size: 1.2rem;
   font-weight: 700;
@@ -2511,7 +2512,7 @@ textarea:focus {
 
 .step-btn:hover:not(:disabled) {
   background: var(--primary);
-  color: #fff;
+  color: #fffef9;
 }
 
 .step-btn:disabled {
@@ -2549,7 +2550,7 @@ textarea:focus {
 
 .room-type-chip.active {
   border-color: var(--primary);
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #204b3e, #19382c);
   color: white;
   box-shadow: 0 6px 16px rgba(118, 75, 162, 0.3);
 }
@@ -2621,7 +2622,7 @@ textarea:focus {
 .confirm-book-btn {
   width: 100%;
   padding: 15px;
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -2672,7 +2673,7 @@ textarea:focus {
 
 .policy-chip.active {
   border-color: var(--primary);
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #204b3e, #19382c);
   color: white;
   box-shadow: 0 6px 16px rgba(118, 75, 162, 0.28);
 }
@@ -2701,7 +2702,7 @@ textarea:focus {
 }
 
 .policy-chip.save.active .policy-chip-title {
-  color: #fff;
+  color: #fffef9;
 }
 
 .policy-chip.save .policy-chip-title .fa-tag {
@@ -2808,7 +2809,7 @@ textarea:focus {
 
 .cal-day.active {
   border-color: var(--primary);
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #204b3e, #19382c);
   box-shadow: 0 6px 16px rgba(118, 75, 162, 0.28);
 }
 
@@ -2859,7 +2860,7 @@ textarea:focus {
     display: none;
   }
 }
-.gallery-action { display:inline-block; padding:6px 12px; border-radius:18px; background:#ffffffec; color:#253749; }
+.gallery-action { display:inline-block; padding:6px 12px; border-radius:18px; background:#fffef9ec; color:#253749; }
 .hotel-booking { background:#f5f6f4; }
 .hotel-booking .hero-section { height:auto; min-height:90px; justify-content:start; text-align:left; }
 .hotel-booking .hero-overlay { width:min(1200px,94%); max-width:none; margin:auto; padding:14px 0; }
@@ -2867,12 +2868,12 @@ textarea:focus {
 .hotel-booking .hero-subtitle { margin:4px 0 0; font-size:13px; }
 .hotel-booking .smart-search-container { margin:12px auto; }
 .hotel-booking .search-card { padding:14px; box-shadow:var(--shadow-card); }
-.active-filter-bar { background: white; padding: 12px 20px; }
-.filter-bar-label, .clear-filter-btn, .clear-filter-btn:hover { color: #304858; background: #eef3f6; border-color: #94a3b8; }
+.active-filter-bar { background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 20px; }
+.filter-bar-label, .clear-filter-btn, .clear-filter-btn:hover { color: var(--text-secondary); background: var(--paper-sunken); border-color: var(--border-strong); }
 .filter-toggle, .featured-section summary, .reviews-section summary { min-height: 44px; }
-.featured-section summary, .reviews-section summary { cursor: pointer; font-weight: 700; color: #263745; padding: 10px; }
-.list-header h2 { color: #253746; }
-.card-badges .rating-badge { background: #ffe393; color: #413000; }
-.card-badges .discount-badge { background: #913e31; color: white; }
-.deal-price .discount { background: #a33043; color: white; }
+.featured-section summary, .reviews-section summary { cursor: pointer; font-weight: 700; color: var(--text-main); padding: 10px; }
+.list-header h2 { color: var(--text-main); }
+.card-badges .rating-badge { background: var(--gold-soft); color: #4a3a1c; }
+.card-badges .discount-badge { background: #913e31; color: var(--text-on-primary); }
+.deal-price .discount { background: var(--danger); color: var(--text-on-primary); }
 </style>

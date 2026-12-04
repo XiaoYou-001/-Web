@@ -109,6 +109,6 @@ refresh()
 .meal-list small{color:#6b6350}
 .meal-actions{display:flex;flex-wrap:wrap;gap:6px}
 .meal-actions select,.meal-actions button,.favorite-pick select{padding:6px;border:1px solid #d9cbaa;border-radius:6px;max-width:100%}
-.meal-actions button{cursor:pointer;background:#fff}
+.meal-actions button{cursor:pointer;background:#fffef9}
 .favorite-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px}
 </style>

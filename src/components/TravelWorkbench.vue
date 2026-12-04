@@ -234,10 +234,10 @@ onBeforeRouteLeave(async () => {
 })
 </script>
 <style scoped>
-.workbench{margin:20px 0;padding:20px;background:#f4f8fc;border:1px solid #d7e1eb;border-radius:12px;color:#243449}.actions,form{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}input,select,button{padding:8px;max-width:100%}article{padding:12px;border-bottom:1px solid #ccd6e0}summary{cursor:pointer;padding:10px 0}li{margin:8px 0}.prep-overdue{color:#c92a2a}.prep-soon{color:#b26a00}
+.workbench{margin:20px 0;padding:20px;background:var(--paper-card);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--text-main)}.actions,form{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}input,select,button{padding:8px;max-width:100%}article{padding:12px;border-bottom:1px solid var(--border)}summary{cursor:pointer;padding:10px 0}li{margin:8px 0}.prep-overdue{color:var(--danger)}.prep-soon{color:var(--warning)}
 
-.workbench > h2 { border-left:3px solid #4c8474; padding-left:10px; }
-.workbench .budget-summary { background:#f2f7f4; padding:10px 12px; border-radius:9px; font-variant-numeric:tabular-nums; }
-.workbench > details { border:1px solid #dbe4df; background:#fff; border-radius:10px; padding:10px 12px; margin:8px 0; }
-.workbench > details > summary { cursor:pointer; color:#2c5046; font-weight:600; }
+.workbench > h2 { border-left:3px solid var(--primary); padding-left:10px; font-family:var(--font-serif); }
+.workbench .budget-summary { background:var(--paper-sunken); padding:10px 12px; border-radius:var(--radius-sm); font-variant-numeric:tabular-nums; }
+.workbench > details { border:1px solid var(--border); background:var(--paper-card); border-radius:var(--radius); padding:10px 12px; margin:8px 0; }
+.workbench > details > summary { cursor:pointer; color:var(--text-main); font-weight:600; }
 </style>

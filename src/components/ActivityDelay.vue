@@ -66,7 +66,7 @@ function apply() {
 <style scoped>
 .delay-controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:10px 0; }
 .delay-controls label { display:inline-flex; gap:6px; align-items:center; }
-.delay-controls section { flex-basis:100%; padding:12px; border:1px solid #bdd0c8; border-radius:8px; background:#f7faf8; color:#243449; }
+.delay-controls section { flex-basis:100%; padding:12px; border:1px solid #bdd0c8; border-radius:8px; background:#f7faf8; color:#1d322d; }
 .delay-controls section label { margin:4px 8px 4px 0; }
 .delay-controls input[type=number] { width:5em; }
 .delay-controls button { padding:6px 10px; }

@@ -33,3 +33,6 @@ dist-ssr
 
 # 本机环境工具产物（含 ACL 备份与机器相关路径），不属于项目内容
 .dsh-acl-report/
+
+# 本机 UI 核验产物（截图、临时 Chrome profile、dump 日志），不进仓库
+.local-evidence/

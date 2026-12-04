@@ -25,9 +25,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --omit=dev && npm cache clean --force
 COPY server.js ./
 COPY server ./server
+# server/ 与 src/utils/ 相互引用，需整体复制；只用 COPY server ./server 会在
+# ledger.js 导入 currency.js 时启动即 ERR_MODULE_NOT_FOUND。
 COPY src/services/sse.js ./src/services/sse.js
-COPY src/utils/date.js src/utils/ledger.js src/utils/id.js ./src/utils/
-COPY src/utils/sharedItinerary.js ./src/utils/sharedItinerary.js
+COPY src/utils ./src/utils
 RUN mkdir -p /data/shares /data/collaboration && chown -R node:node /data
 USER node
 EXPOSE 3001

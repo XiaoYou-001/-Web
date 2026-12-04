@@ -125,20 +125,20 @@ function formatShare(share) {
 </script>
 
 <style scoped>
-.expense-analysis { margin: 14px 0 0; padding: 12px 14px; border: 1px solid #dde6ef; border-radius: 10px; background: #fff; }
+.expense-analysis { margin: 14px 0 0; padding: 12px 14px; border: 1px solid #dde6ef; border-radius: 10px; background: #fffef9; }
 .expense-analysis h3 { margin: 0 0 8px; font-size: 15px; }
 .figures { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0 0 10px; }
 .figures li { flex: 1 1 150px; min-width: 140px; background: #f6f9fc; border-radius: 8px; padding: 8px 10px; }
-.figure-label { display: block; font-size: 12px; color: #4b647d; }
+.figure-label { display: block; font-size: 12px; color: #53655e; }
 .figures strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-.figures small { display: block; font-size: 12px; color: #546374; margin-top: 2px; }
+.figures small { display: block; font-size: 12px; color: #53655e; margin-top: 2px; }
 .unknown { color: #7a8796; }
-.over { color: #c92a2a; }
+.over { color: #a32d2d; }
 .ok { color: #1f7a4d; }
 .budget-track { margin: 6px 0 10px; }
 .track { position: relative; height: 8px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
 .track .fill { display: block; height: 100%; background: #4c8474; border-radius: 999px; }
-.track .fill.over { background: #c92a2a; }
+.track .fill.over { background: #a32d2d; }
 .block { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #dde6ef; }
 .block h4 { margin: 0 0 8px; font-size: 14px; }
 .bars { list-style: none; padding: 0; margin: 0; }
@@ -147,8 +147,8 @@ function formatShare(share) {
 .bar-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-size: 13px; margin-bottom: 4px; }
 .bar-name { min-width: 6em; font-weight: 600; }
 .bar-value { font-variant-numeric: tabular-nums; }
-.bar-share { font-size: 12px; color: #4b647d; margin-left: auto; }
-.muted { font-size: 12px; color: #546374; margin: 3px 0 0; }
+.bar-share { font-size: 12px; color: #53655e; margin-left: auto; }
+.muted { font-size: 12px; color: #53655e; margin: 3px 0 0; }
 .warnings { margin: 10px 0 0; padding-left: 1.2em; font-size: 12px; color: #6b5a34; }
 @media (max-width: 600px) { .bar-share { margin-left: 0; } }
 </style>

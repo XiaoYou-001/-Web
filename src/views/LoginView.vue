@@ -1,7 +1,7 @@
 <template>
   <div class="login-container">
     <div class="login-brand">
-      <div class="brand-logo">✈️</div>
+      <div class="brand-logo" aria-hidden="true">◈</div>
       <h1>智绘旅游</h1>
       
     </div>
@@ -341,22 +341,26 @@ export default {
 /* 背景装饰光斑 */
 .login-brand {
   text-align: center;
-  color: #fff;
+  color: #fffef9;
   margin-bottom: 12px;
   position: relative;
   z-index: 1;
 }
 
 .brand-logo {
-  font-size: 28px;
+  font-size: 22px;
+  line-height: 1;
   margin-bottom: 8px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+  color: var(--gold);
+  filter: none;
 }
 
 .login-brand h1 {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: 34px;
-  color: #fff;
+  font-weight: 600;
+  color: #fffdf5;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   letter-spacing: 2px;
 }
@@ -368,21 +372,27 @@ export default {
   letter-spacing: 3px;
 }
 
-/* 登录卡片：毛玻璃质感 */
+/* 登录卡片：宣纸底 + 金色描边，不用玻璃投影堆叠 */
 .login-container .card {
   width: 100%;
-  max-width: 500px;
+  max-width: 460px;
   margin: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  background: var(--paper-card);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 28px 30px;
   position: relative;
   z-index: 1;
 }
 
 .login-title {
   margin: 0 0 6px;
+  font-family: var(--font-serif);
   font-size: 24px;
+  font-weight: 600;
   color: var(--text-main);
   text-align: center;
 }
@@ -397,7 +407,7 @@ export default {
 .tabs {
   display: flex;
   margin: 20px 0;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 
 .tabs button {
@@ -407,11 +417,12 @@ export default {
   border: none;
   cursor: pointer;
   font-size: 16px;
+  color: var(--text-secondary);
   position: relative;
 }
 
 .tabs button.active {
-  font-weight: bold;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -421,8 +432,8 @@ export default {
   bottom: -1px;
   left: 0;
   right: 0;
-  height: 3px;
-  background-color: var(--primary);
+  height: 2px;
+  background-color: var(--gold);
 }
 
 .tab-content {
@@ -453,12 +464,42 @@ export default {
 
 .footer {
   margin-top: 20px;
-  color: #666;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 卡片内底部导航：返回首页 · 立即注册 */
+.footer,
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.footer {
+  display: flex;          /* 覆盖上面的 inline-flex：让整行居中对齐 */
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .footer a {
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--primary);
   text-decoration: none;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.footer a:hover {
+  border-color: var(--primary);
+  background: var(--paper-sunken);
+  color: var(--primary-3);
 }
 
 .terms-agreement {
@@ -474,7 +515,7 @@ export default {
 
 .terms-label {
   font-size: 14px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .terms-label a {
@@ -483,13 +524,13 @@ export default {
 }
 
 .btn:disabled {
-  background-color: #ccc;
+  background-color: var(--border-strong);
   cursor: not-allowed;
 }
 
 .demo-info-link { border: 0; padding: 0; background: transparent; color: var(--primary); cursor: pointer; white-space: nowrap; text-decoration: underline; }
-.demo-info-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: #0008; }
-.demo-info-card { width: min(100%, 520px); max-height: 85dvh; overflow: auto; border-radius: 16px; padding: 24px; background: white; text-align: left; box-sizing: border-box; }
+.demo-info-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(25, 56, 44, 0.55); }
+.demo-info-card { width: min(100%, 520px); max-height: 85dvh; overflow: auto; border-radius: var(--radius); border: 1px solid var(--border-strong); padding: 24px; background: var(--paper-card); color: var(--text-main); text-align: left; box-sizing: border-box; }
 .demo-info-card p { line-height: 1.7; }
 .terms-agreement { flex-wrap: wrap; }
 .demo-info-link { min-height: 44px; }

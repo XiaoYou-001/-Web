@@ -14,7 +14,7 @@ export default { name: 'NotFoundView' }
 </script>
 
 <style scoped>
-.not-found { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; text-align: center; background: radial-gradient(ellipse at top, #e9edff, var(--bg-page) 70%); }
+.not-found { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; text-align: center; background: radial-gradient(ellipse at top, #f1efe6, var(--bg-page) 70%); }
 .error-code { font-size: clamp(80px, 20vw, 160px); font-weight: 800; line-height: 1; color: var(--primary); opacity: .2; }
 .eyebrow { color: var(--primary); letter-spacing: .15em; }
 h1 { font-size: clamp(24px, 5vw, 36px); margin: 12px 0; }

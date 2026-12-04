@@ -58,7 +58,7 @@ export default {
   backdrop-filter: blur(8px);
   transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
 }
-.nav-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.nav-card:focus-visible { outline: 2px solid #fffef9; outline-offset: 2px; }
 
 .card-photo {
   position: absolute;
@@ -103,13 +103,13 @@ export default {
   color: rgba(255, 255, 255, 0.7);
   transition: transform 0.3s ease, color 0.3s ease;
 }
-.nav-card:hover .go { transform: translateX(3px); color: #fff; }
+.nav-card:hover .go { transform: translateX(3px); color: #fffef9; }
 
 .text h3 {
   margin: 0 0 4px;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #fff;
+  color: #fffef9;
 }
 .text p {
   margin: 0;

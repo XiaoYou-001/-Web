@@ -34,15 +34,15 @@ export default {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
-  color: #2c3e50;
+  color: var(--text-main);
   min-height: 100vh;
-  background-color: #f5f7fa;
+  background-color: var(--bg-page);
 }
 
 /* 全局按钮样式 */
 .btn {
   padding: 10px 20px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: none;
   font-weight: bold;
   cursor: pointer;
@@ -50,22 +50,22 @@ export default {
 }
 
 .btn-primary {
-  background-color: #4361ee;
-  color: white;
+  background-color: var(--primary);
+  color: var(--text-on-primary);
 }
 
 .btn-primary:hover {
-  background-color: #3a0ca3;
+  background-color: var(--primary-3);
 }
 
 .btn-secondary {
-  background-color: #f8f9fa;
-  color: #4361ee;
-  border: 1px solid #4361ee;
+  background-color: var(--paper-card);
+  color: var(--primary);
+  border: 1px solid var(--primary);
 }
 
 .btn-secondary:hover {
-  background-color: #edf2ff;
+  background-color: var(--paper-sunken);
 }
 
 /* 表单样式 */
@@ -84,25 +84,34 @@ export default {
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-card);
+  color: var(--text-main);
   font-size: 16px;
 }
 
-/* 卡片样式 */
+.form-input:focus {
+  border-color: var(--primary);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 卡片样式：宣纸底 + 墨色描边，不投影 */
 .demo-notice {
   padding: 12px 16px;
-  border-radius: 8px;
-  background: #edf2ff;
-  color: #354b7a;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  border-left: 2px solid var(--gold);
+  color: var(--text-secondary);
   line-height: 1.6;
   text-align: left;
 }
 
 .card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 24px;
   margin: 20px auto;
   max-width: 800px;
@@ -116,26 +125,4 @@ export default {
   margin-top: 40px;
 }
 
-/* 路由切换过渡 */
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.fade-slide-enter-from {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-slide-enter-active,
-  .fade-slide-leave-active {
-    transition: none;
-  }
-}
 </style>

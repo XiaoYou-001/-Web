@@ -924,12 +924,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.collab{margin:20px 0;padding:18px;border:1px solid #d7e1eb;border-radius:12px;background:#fff;color:#243449}
+.collab{margin:20px 0;padding:18px;border:1px solid #e2ded0;border-radius:12px;background:#fffef9;color:#1d322d}
 .collab-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .collab-head h3{margin:0;font-size:18px}
 .hint{color:#5b6b7d;font-size:13px;line-height:1.6}
 .warning{border-left:4px solid #d69e2e;background:#fffbea;padding:10px 12px;border-radius:6px}
-.error{border-left:4px solid #c53030;background:#fff5f5;padding:10px 12px;border-radius:6px;color:#8a1c1c}
+.error{border-left:4px solid #c53030;background:#fbf1ee;padding:10px 12px;border-radius:6px;color:#8a1c1c}
 .ok{color:#1f6f43;background:#edf9f1;padding:8px 10px;border-radius:6px}
 .gate{margin:10px 0;padding:12px;background:#f7fafc;border-radius:8px}
 .identity{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0;color:#4a5a6a;font-size:14px}
@@ -938,11 +938,11 @@ form.row label,.comment-form label,.invite-form label{display:flex;flex-directio
 label.inline{flex-direction:row;align-items:center;min-width:0}
 input,select,textarea,button{padding:8px;border:1px solid #c9d5e1;border-radius:7px;font:inherit;max-width:100%}
 textarea{resize:vertical}
-button{cursor:pointer;background:#fff}
+button{cursor:pointer;background:#fffef9}
 button:disabled{opacity:.55;cursor:not-allowed}
 button.link,.danger-link{border:0;background:none;padding:2px 4px;text-decoration:underline}
 .danger-link{color:#b42318}
-button.active{background:#1f6f43;color:#fff;border-color:#1f6f43}
+button.active{background:#1f6f43;color:#fffef9;border-color:#1f6f43}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#e8f0fa;color:#31587a;font-size:12px;white-space:nowrap}
 .actions button{min-width:110px}
 details{margin:14px 0;border-top:1px solid #e5edf4;padding-top:8px}
@@ -956,7 +956,7 @@ li{margin:8px 0;line-height:1.6}
 .counts{color:#5b6b7d;font-size:13px}
 .invite-form{margin:8px 0}
 .invite-code{padding:10px;background:#f3f8fc;border-radius:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-code{background:#0f2740;color:#fff;padding:2px 6px;border-radius:4px;word-break:break-all}
+code{background:#0f2740;color:#fffef9;padding:2px 6px;border-radius:4px;word-break:break-all}
 .comment-form{display:flex;flex-direction:column;gap:6px}
 .comments li{background:#f8fbfd;padding:10px;border-radius:8px}
 .itinerary-conflicts fieldset{margin:10px 0;min-width:0}.itinerary-conflicts label{display:block;overflow-wrap:anywhere}

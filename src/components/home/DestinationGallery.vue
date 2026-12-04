@@ -52,7 +52,7 @@ const options = { arrows: false, pagination: false, rewind: true, speed: 450, ke
 </template>
 
 <style scoped>
-.gallery { background:#192d2b; color:#fff; }
+.gallery { background:#192d2b; color:#fffef9; }
 .spread { position:relative; isolation:isolate; display:grid; align-items:end; min-height:clamp(440px,62vh,700px); }
 .photo,.spread::after { position:absolute; inset:0; width:100%; height:100%; }
 .photo { object-fit:cover; z-index:-2; }
@@ -65,7 +65,7 @@ const options = { arrows: false, pagination: false, rewind: true, speed: 450, ke
 .intro { line-height:1.7; margin:0 0 24px; }
 .plan { background:#fcf6e7; color:#19382c; border:0; border-radius:30px; padding:12px 20px; font:inherit; cursor:pointer; }
 .explore { margin-left:18px; color:white; text-decoration:underline; text-underline-offset:5px; }
-.route-card { padding:24px; background:#162e2dcc; border:1px solid #ffffff52; border-radius:18px; backdrop-filter:blur(14px); }
+.route-card { padding:24px; background:#162e2dcc; border:1px solid #fffef952; border-radius:18px; backdrop-filter:blur(14px); }
 .route-card h3 { color:#fffdf5; margin:0 0 12px; font-size:22px; }
 .route-card ol { list-style:none; margin:0; padding:0; }
 .route-card li { display:flex; align-items:center; gap:16px; padding:7px 0; }
