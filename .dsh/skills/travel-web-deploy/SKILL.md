@@ -147,10 +147,25 @@ done
 ```bash
 cd /opt/travel
 docker compose -p travel-web --env-file deploy/settings.env up -d --no-build --wait
+docker compose -p travel-web --env-file deploy/settings.env images      # 核对：每个服务的 IMAGE ID 必须等于本次新镜像
 docker compose -p travel-web --env-file deploy/settings.env ps
 ```
 
 `--wait` 会等 healthcheck。**不要用 `down -v`**：`shares`、`collaboration`、`chat_history`、`caddy_data`、`caddy_config` 都是命名卷，清掉等于删数据；普通 `down` 会保留。
+
+### 坑：`up -d` 可能不重建服务（已实际踩到）
+
+容器上带着 `com.docker.compose.image` 标签，记录的是**镜像 ID**。`docker load` 同名 tag 后镜像 ID 变了，但 Compose 判断「配置没变」时会输出 `Container ... Running` 并跳过重建，于是容器继续跑旧 ID，而 `images` 里已经显示新的。
+
+- 症状：`up -d` 顺利结束，`ps` 三服务都是 Up，但 `compose images` 的 IMAGE ID 与容器实际 `docker inspect <c> --format '{{.Image}}'` 不一致。
+- 本次 web 因为 Caddyfile/端口等变化被正常重建，**api 和 chat 没被重建**，看起来「部署成功」实际跑的还是旧镜像。
+- 对策：部署前就预期到这一点，`up -d` 之后**必须先跑 `compose images` 并与新镜像 ID 逐项对比**；不一致时补一次
+
+```bash
+docker compose -p travel-web --env-file deploy/settings.env up -d --no-build --force-recreate --no-deps --wait api chat
+```
+
+保险做法是镜像有更新时直接带 `--force-recreate`。注意它会连带重启没变的服务，`--no-deps` + 只点名变更的服务可以缩小影响面。
 
 以下是**必须逐条实测**的验收（全部本机执行，`$U`/`$P` 用第 0 步解析出的真实值，别回显到聊天）：
 
@@ -224,6 +239,7 @@ docker compose -p travel-web --env-file deploy/settings.env up -d --no-build --w
 | 替换 Caddyfile 报 `device or resource busy` | 在容器内替换 bind mount | 用 `--force-recreate` 重建 web |
 | AI 接口 504 / `UND_ERR_CONNECT_TIMEOUT` | 从**容器内**探测上游，确认是出网被拦还是应用 bug | 见下 |
 | 入口出现意料之外的账号仍可登录 | Caddyfile 里被塞了硬编码 `basic_auth` 条目 | 用仓库版本覆盖并重建 web，然后逐个账号验证 |
+| `up -d` 后 `ps` 全 Up，但 `compose images` 的 ID 与容器不一致 | Compose 认为配置没变，跳过重建，容器仍在旧镜像 ID 上 | 见第 6 步「坑：`up -d` 可能不重建服务」，补 `--force-recreate --no-deps` |
 
 AI/地图上游排障（从 api 容器内探测，不暴露密钥）：
 
