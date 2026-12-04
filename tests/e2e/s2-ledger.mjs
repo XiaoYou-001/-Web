@@ -81,7 +81,6 @@ async function submitExpense() {
 }
 
 async function bodyText() { return page.evaluate('document.body.innerText') }
-async function ledgerText() { return page.evaluate("document.querySelector('.ledger').innerText") }
 async function feedbackText() {
   return page.evaluate("([...document.querySelectorAll('.feedback-notice')].map(n => n.innerText).join(' | '))")
 }

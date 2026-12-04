@@ -4,7 +4,7 @@ import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { createPinia, setActivePinia } from 'pinia';
 import { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from 'element-plus';
-import { FontAwesomeIcon } from '../src/ui/fontAwesome.js';
+import { FontAwesomeIcon } from '../src/shared/ui/fontAwesome.js';
 import { createViewState, loadView } from './helpers/vueView.js';
 
 test('lazy page icons render without global registration, including aliases and dynamic choices', async () => {

@@ -142,12 +142,12 @@
   </div>
 </template>
 <script setup>
-import { submitOnEnter } from '../ui/keyboard.js'
+import { submitOnEnter } from '../shared/ui/keyboard.js'
 import { useVueTable, getCoreRowModel, getSortedRowModel } from '@tanstack/vue-table'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PageHeader from '../components/PageHeader.vue'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import PageHeader from '../shared/ui/PageHeader.vue'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { useTravelStore } from '../stores/travel.js'
 import { useFeedback } from '../composables/useFeedback.js'
 import { PLAN_NAME_PRESETS, planGroupRoutes, comparePlans, createPlanVariant, adoptPlan } from '../utils/planVariant.js'

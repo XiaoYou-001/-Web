@@ -252,6 +252,8 @@
               <!-- 流式输出时添加特殊样式 -->
               <div class="message-content">
                 <AiBubble v-if="message.agent === 'ai' && !message.error" variant="borderless" max-width="100%">
+                  <!-- renderMessageMarkdown 用 MarkdownIt({ html: false }) 且 disable('image')，原始 HTML 不会透传 -->
+                  <!-- eslint-disable-next-line vue/no-v-html -- 见上：渲染器已禁用 raw html 与图片 -->
                   <template #content><div class="markdown-reply" v-html="renderMessageMarkdown(message.text)"></div></template>
                 </AiBubble>
                 <p v-else class="plain-reply">{{ message.text }}</p>
@@ -503,8 +505,8 @@
 </template>
 
 <script>
-import AppImage from '../ui/AppImage.js'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import AppImage from '../shared/ui/AppImage.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { defineAsyncComponent, ref, reactive, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
 import { renderMessageMarkdown } from '../services/messageMarkdown.js';
 import { aiService } from '../services/aiService.js';
@@ -713,7 +715,6 @@ export default {
     const quickTopics = ['查询订单', '修改酒店', '退款政策', '开发票', '联系人工'];
 
     // ============ 真实订单接入 ============
-    const isLoggedIn = computed(() => Boolean(getCurrentUser()));
     const REAL_ORDERS_FALLBACK = [
       { id: 'mock-1', title: '三亚亚龙湾万豪度假酒店', orderNo: 'ZY20250716001', date: '2025-08-10 至 2025-08-15', amount: 3280, status: '已确认', statusClass: 'confirmed' },
       { id: 'mock-2', title: '上海迪士尼乐园门票', orderNo: 'ZY20250714056', date: '2025-08-12', amount: 760, status: '已付款', statusClass: 'paid' },
@@ -924,7 +925,7 @@ export default {
       showOrderList.value = false;
       generateBotReply(`请帮我处理订单 ${order.orderNo}`);
     };
-    const focusOrder = (order) => { showOrderList.value = true; };
+    const focusOrder = (_order) => { showOrderList.value = true; };
 
     // 意图行动按钮处理
     const handleIntent = (action) => {

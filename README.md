@@ -4,6 +4,31 @@ Vue 3 + Vite 旅游应用，包含线路规划、景点与酒店浏览、票务�
 
 使用 Docker Compose 构建、启动和验收完整服务，请参见[部署手册](deploy/README.md)。
 
+架构约定（分层、业务域目录契约、新增域/接口的动作清单）见 [ARCHITECTURE.md](ARCHITECTURE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。这些规则由 ESLint 的 `boundaries` 规则和 `tests/architecture.test.js` 机器强制，改架构只需改 `scripts/arch-rules*.mjs`。
+
+## 目录速览
+
+```
+src/
+├─ main.js, App.vue, router/      组装层
+├─ domains/<域>/                  业务域：index.js 是唯一公开出口
+│  ├─ attractions/ 景点目录与筛选、比较、价格提醒
+│  ├─ hotels/     酒店目录、搜索、预订与价格提醒
+│  ├─ soundscape/ 城市声景、声音路线、分享卡
+│  ├─ timel/      时光信件
+│  └─ _template/  新域模板（复制即可）
+├─ shared/                        config（API 地址等）与 ui（通用组件）
+├─ utils/                         纯函数
+├─ stores/, composables/, services/  应用服务层
+└─ views/, components/            迁移中的旧结构（不要再新增）
+server/
+├─ app.js                         组装（createApp）
+├─ domains/{ai,collaboration,map,shares,weather}/
+└─ shared/{auth,config,errors,rateLimit,stream}/
+server.js                         只做启动：加载 .env → createApp → listen
+```
+
+
 ## 启动
 
 使用 Node.js 22.12 或更高版本，在项目根目录执行：
@@ -29,7 +54,7 @@ AI 后端通过 `npm run start:backend` 启动，密钥和配置参见 [后端�
 
 ## 协作账号与会话
 
-协作账号由 Node 后端的 `/api/auth` 提供，数据目录为服务端 `COLLABORATION_DIR`（默认 `server/data/collaboration`），账号与会话分别为 `accounts.json`、`sessions.json`，写入使用临时文件加 `renameSync` 的原子替换。
+协作账号由 Node 后端的 `/api/auth` 提供（实现在 `server/shared/auth/auth.js`），数据目录由 `COLLAB_DATA_DIR` 指定（默认 `logs/runtime/collaboration`），账号与会话分别为 `accounts.json`、`sessions.json`，写入使用临时文件加 `renameSync` 的原子替换。
 
 - **密码**：只在服务端以 `scrypt` 加固定随机盐保存（每个账号独立盐值），校验使用 `timingSafeEqual`，明文密码不落盘、不回传。密码长度 6–20 位，手机号为 11 位中国大陆号码格式。
 - **会话**：登录成功后签发随机令牌，服务端只保存令牌的 SHA-256 摘要，有效期 7 天；每人最多保留 20 个并发会话，超出后淘汰最早的会话。调用方可用 `Authorization: Bearer <token>` 或 `x-travel-authorization` 传递。
@@ -80,7 +105,8 @@ AI 后端通过 `npm run start:backend` 启动，密钥和配置参见 [后端�
 ## 验证
 
 ```powershell
-npm test
+npm run lint        # ESLint，含 boundaries 分层规则（必须 0 error）
+npm test            # 全部单元测试，含 tests/architecture.test.js 架构测试
 npm run test:functional
 npm run test:backend
 npm run test:chat
@@ -92,7 +118,7 @@ npm run build
 
 测试使用本地模拟上游、内存存储和真实 Vue 单文件组件编译与渲染，不需要真实 AI 密钥。Go 测试在 `go-chat-server` 内运行 `go test ./...`。
 
-浏览器验收脚本在 `tests/e2e/`。用 `npm run test:e2e -- --list` 查看场景，用 `npm run test:e2e -- --only=s7,s13,s14` 验证协作记账、手机今日行程和离线重开。离线场景使用生产构建，其他场景的服务配置见 `tests/e2e/README.md`。截图等运行产物写入 gitignore 的 `logs/e2e-out/`。CI 配置在 `.github/workflows/ci.yml`，包含 `unit`（Node 24：`npm ci`、`npm test`、`npm run build`）与 `go-chat`（`go vet ./...`、`go test ./...`）两个任务，浏览器验收需本机环境，不在 CI 中运行。
+浏览器验收脚本在 `tests/e2e/`。用 `npm run test:e2e -- --list` 查看场景，用 `npm run test:e2e -- --only=s7,s13,s14` 验证协作记账、手机今日行程和离线重开。离线场景使用生产构建，其他场景的服务配置见 `tests/e2e/README.md`。截图等运行产物写入 gitignore 的 `logs/e2e-out/`。CI 配置在 `.github/workflows/ci.yml`，包含 `unit`（Node 24：`npm ci`、`npm run lint -- --max-warnings 0`、`node scripts/check-imports.mjs`、`npm test`、`npm run build`）与 `go-chat`（`go vet ./...`、`go test ./...`）两个任务，浏览器验收需本机环境，不在 CI 中运行。lint 步骤**不允许** `|| true`：分层规则只有在能阻断合并时才有效。
 
 ## 表单与操作反馈
 

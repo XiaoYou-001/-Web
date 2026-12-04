@@ -3,8 +3,8 @@ import { readFile, readdir, access } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createRenderer, createSSRApp, h, nextTick, reactive } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import AppImage from '../src/ui/AppImage.js';
-import { FontAwesomeIcon } from '../src/ui/fontAwesome.js';
+import AppImage from '../src/shared/ui/AppImage.js';
+import { FontAwesomeIcon } from '../src/shared/ui/fontAwesome.js';
 import { AVATAR_FALLBACK, LANDSCAPE_FALLBACK, resolveImageSource } from '../src/utils/images.js';
 import { createViewState, loadView, renderView } from './helpers/vueView.js';
 

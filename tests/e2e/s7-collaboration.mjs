@@ -42,10 +42,6 @@ async function clickCollab(page, text) {
   await clickText(page, '.collab button', text)
 }
 
-async function ownerIdOf(page) {
-  return page.evaluate("JSON.parse(localStorage.getItem('currentUser') || 'null')?.id || ''")
-}
-
 async function bindingOf(page, routeId) {
   return page.evaluate(`(() => {
     const owner = JSON.parse(localStorage.getItem('currentUser') || 'null')?.id || ''
@@ -374,8 +370,12 @@ try {
   }
   console.error(error)
 } finally {
-  await org.close()
+  // CDP 的网络覆盖（Fetch/离线模拟）随浏览器会话生效，会泄漏到后续脚本，
+  // 这里不管走到哪一步都先清掉自有标签页上的覆盖，再关闭标签页。
+  await mem.send('Fetch.disable').catch(() => {})
+  await org.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }).catch(() => {})
   await mem.close()
+  await org.close()
 }
 
 console.log('\nSUMMARY')

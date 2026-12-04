@@ -1,5 +1,5 @@
 import { readSSE } from './sse.js'
-import { apiConfig } from '../config/api.js'
+import { apiConfig } from '../shared/config/api.js'
 
 const messages = {
   VALIDATION: '请求参数无效，请检查后重试。',

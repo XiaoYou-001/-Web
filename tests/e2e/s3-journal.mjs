@@ -75,7 +75,6 @@ async function fillIn(scopeSel, selector, value) {
   if (res !== 'OK') throw new Error(`fillIn(${scopeSel} ${selector}): ${res}`)
 }
 
-const bodyText = () => page.evaluate('document.body.innerText')
 const feedbackText = () => page.evaluate("([...document.querySelectorAll('.feedback-notice')].map(n => n.innerText).join(' | '))")
 const draftKeys = () => page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('travel_journal_draft:v1:'))")
 const currentUserId = () => page.evaluate("(JSON.parse(localStorage.getItem('currentUser') || 'null') || {}).id || ''")
@@ -191,7 +190,9 @@ try {
   }
   if (mapState === 'READY') { mapReady = true; ok('足迹地图由高德 SDK 真实渲染') } else bad('足迹地图由高德 SDK 真实渲染', mapState)
 
-  // 照片：IndexedDB 上传 + 刷新后恢复
+  // 照片：IndexedDB 上传 + 刷新后恢复。
+  // 注意：DOM.getDocument 的缓存可能早于「保存弹窗手账」造成的 DOM 变更，
+  // 直接 querySelector 会拿不到刚渲染出来的上传控件（nodeId=0），这里必须强刷文档。
   await page.send('DOM.enable')
   const { root } = await page.send('DOM.getDocument', { depth: -1, pierce: true })
   const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.entry .upload input[type=file]' })

@@ -1,4 +1,4 @@
-import { apiConfig } from '../config/api.js'
+import { apiConfig } from '../shared/config/api.js'
 import { apiClient, ApiError } from './apiClient.js'
 
 export function createAiService(client = apiClient) {

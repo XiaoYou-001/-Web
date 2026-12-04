@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import {amapProxy} from '../server/amapProxy.js';
+import {amapProxy} from '../server/domains/map/amapProxy.js';
 import {coordinates,searchPlaces,planJourney,reconcileTravelEstimates,navigationLink,placeSearchLink} from '../src/services/mapPlaces.js';
 
 async function proxy(t,options={}) {

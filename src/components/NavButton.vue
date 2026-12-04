@@ -22,8 +22,8 @@
 </template>
 
 <script>
-import { FontAwesomeIcon } from '../ui/navigationIcons.js'
-import AppImage from '../ui/AppImage.js'
+import { FontAwesomeIcon } from '../shared/ui/navigationIcons.js'
+import AppImage from '../shared/ui/AppImage.js'
 
 export default {
   name: 'NavButton',

@@ -12,22 +12,6 @@ const page = await launch({ port: 9226 })
 const runtimeErrors = []
 page.on('Runtime.exceptionThrown', p => runtimeErrors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text))
 
-async function fillIn(scopeSel, selector, value) {
-  const res = await page.evaluate(`(() => {
-    const scope = document.querySelector(${JSON.stringify(scopeSel)})
-    if (!scope) return 'NO_SCOPE'
-    const el = scope.querySelector(${JSON.stringify(selector)})
-    if (!el) return 'NO_FIELD'
-    el.focus()
-    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : (el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype)
-    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)})
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-    el.dispatchEvent(new Event('change', { bubbles: true }))
-    return 'OK'
-  })()`)
-  if (res !== 'OK') throw new Error(`fillIn(${scopeSel} ${selector}): ${res}`)
-}
-
 // 按 <label> 文案定位表单控件（表单在各面板里结构一致）
 async function fillByLabel(scopeSel, labelText, value) {
   const res = await page.evaluate(`(() => {
@@ -50,10 +34,6 @@ const bodyText = () => page.evaluate('document.body.innerText')
 const feedbackText = () => page.evaluate("([...document.querySelectorAll('.feedback-notice')].map(n => n.innerText).join(' | '))")
 const diningText = () => page.evaluate("(document.querySelector('.travel-dining') || {}).innerText || ''")
 const workbenchText = () => page.evaluate("(document.querySelector('.workbench') || {}).innerText || ''")
-async function clearNotices() {
-  await page.evaluate("document.querySelectorAll('.feedback-notice button[aria-label=\"关闭提示\"]').forEach(b => b.click())")
-  await sleep(120)
-}
 async function saveRoute() {
   await page.evaluate(`(() => { const btn = [...document.querySelectorAll('button')].find(b => (b.innerText || '').includes('保存修改')); if (btn) btn.click(); return !!btn })()`)
   await sleep(700)
@@ -259,7 +239,7 @@ try {
   await fillByLabel('.plan-box .meal-form', '人均预算', '50')
   await page.evaluate("document.querySelector('.plan-box .meal-form button[type=submit]').click()")
   await sleep(500)
-  let conflictMsg = await page.evaluate("(document.querySelector('.plan-box [role=status]') || {}).innerText || ''")
+  const conflictMsg = await page.evaluate("(document.querySelector('.plan-box [role=status]') || {}).innerText || ''")
   const confirmVisible = await page.evaluate("!!document.querySelector('.plan-box .meal-confirm input[type=checkbox]')")
   if (conflictMsg.includes('时间重叠') && confirmVisible) ok('与既有安排冲突时要求确认', conflictMsg)
   else bad('与既有安排冲突时要求确认', JSON.stringify({ conflictMsg, confirmVisible }))

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { readApiConfig } from '../src/config/api.js';
+import { readApiConfig } from '../src/shared/config/api.js';
 import { ApiError, createApiClient } from '../src/services/apiClient.js';
 import { createAiService } from '../src/services/aiService.js';
 import { createRouteService } from '../src/services/routeService.js';
@@ -20,7 +20,7 @@ test('API config defaults to same-origin, validates URLs/timeouts and keeps the 
   for (const value of ['0', '-1', 'abc', '300001', '1.5']) assert.throws(() => readApiConfig({ VITE_AI_REQUEST_TIMEOUT_MS: value }));
 });
 
-test('JSON requests encode query values, avoid stale auth tokens and release their timeout', async t => {
+test('JSON requests encode query values, avoid stale auth tokens and release their timeout', async _t => {
   const timers = new FakeTimers();
   const requests = [];
   const client = createApiClient({ baseUrl: '/api/', timers, fetchImpl: async (url, options) => {

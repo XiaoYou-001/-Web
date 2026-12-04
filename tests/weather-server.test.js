@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 import express from 'express';
-import { createWeatherRouter, describeWeatherCode } from '../server/weather.js';
+import { createWeatherRouter, describeWeatherCode } from '../server/domains/weather/weather.js';
 
 const NOW = Date.UTC(2026, 10, 16, 8, 0, 0);
 

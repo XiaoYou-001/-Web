@@ -622,15 +622,15 @@
 
 <script>
 import { useFeedback } from '../composables/useFeedback.js'
-import AppImage from '../ui/AppImage.js'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import AppImage from '../shared/ui/AppImage.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { defineAsyncComponent, ref, computed, onUnmounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 import { DEFAULT_AVATAR } from '../services/authService.js'
 import { sendVerificationCode as sendDemoCode, validatePhoneNumber } from '../services/smsService.js'
 import { useTravelStore } from '../stores/travel.js'
-import { hotelCatalog, findHotel } from '../data/hotelCatalog.js'
+import { findHotel } from '../domains/hotels/data/hotelCatalog.js'
 
 export default {
   components: { AccountMenu: defineAsyncComponent(() => import('../components/AccountMenu.vue')), AppImage, FontAwesomeIcon },

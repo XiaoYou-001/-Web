@@ -87,10 +87,8 @@ function runScript(item) {
     const startedAt = Date.now()
     const child = spawn(process.execPath, [join(HERE, item.file)], { env: process.env })
     let summary = null
-    let output = ''
     const onData = chunk => {
       const text = chunk.toString('utf8')
-      output += text
       process.stdout.write(text)
       const matches = [...text.matchAll(/(\d+)\/(\d+) passed/g)]
       if (matches.length) summary = matches[matches.length - 1]
@@ -99,7 +97,6 @@ function runScript(item) {
     child.stderr.on('data', onData)
     const timer = setTimeout(() => {
       child.kill()
-      output += '\n[run-all] 超时（300 秒），已终止\n'
       process.stdout.write('\n[run-all] 超时（300 秒），已终止\n')
     }, 300000)
     child.on('close', code => {

@@ -1,6 +1,5 @@
 import { addCalendarDays, localDateString, parseDateOnly } from '../utils/date.js'
 import { readUserData, updateUserData, saveUserRoute } from './userDataService.js'
-import { createId } from '../utils/id.js'
 
 // 智能行程规划服务
 class ItineraryService {
@@ -152,7 +151,7 @@ class ItineraryService {
   }
 
   // 估算旅行时间（基于目的地名称的确定性估算，替代随机数）
-  estimateTravelTime(from, to) {
+  estimateTravelTime(_from, _to) {
     // 无路线服务时不能把虚构时长呈现为真实估算。
     return null
   }
@@ -200,7 +199,6 @@ class ItineraryService {
         const time = `${String(Math.floor(startHour)).padStart(2, '0')}:${startHour % 1 ? '30' : '00'}`
         // 给更耗时的景点加注建议出发时间，并估算到下一景点的交通耗时
         const next = dayAttractions[index + 1]
-        const travelMinutes = next ? this.estimateTravelTime(attraction.name, next.name) : 0
         const travelNote = next ? '；已预留90分钟交通与休息缓冲，真实交通耗时及开放时间待确认' : ''
         return {
           time,

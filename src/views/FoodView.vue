@@ -132,11 +132,11 @@
   </div>
 </template>
 <script setup>
-import { submitOnEnter } from '../ui/keyboard.js'
+import { submitOnEnter } from '../shared/ui/keyboard.js'
 import { computed, ref } from 'vue'
 import TravelContextBanner from '../components/TravelContextBanner.vue'
 import AddMealToTravel from '../components/AddMealToTravel.vue'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { useTravelStore } from '../stores/travel.js'
 import { useTravelContext } from '../composables/useTravelContext.js'
 import { searchPlaces, placeLink } from '../services/mapPlaces.js'

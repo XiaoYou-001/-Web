@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import express from 'express';
-import { createAuthRouter } from '../server/auth.js';
-import { createCollaborationRouter } from '../server/collaboration.js';
+import { createAuthRouter } from '../server/shared/auth/auth.js';
+import { createCollaborationRouter } from '../server/domains/collaboration/collaboration.js';
 
 async function serve(t, directory, { chatSecret = '0123456789abcdef', chatAdminSecret, chatInternalUrl, fetchImpl, now, authOptions = {} } = {}) {
   const app = express();
@@ -484,7 +484,7 @@ test('task claims and version changes remain consistent under concurrent request
   const owner = await register(base, '13800138000', '组织者');
   const a = await register(base, '13900139000', '成员A');
   const b = await register(base, '13700137000', '成员B');
-  const created = await request(base, '/api/collaboration/trips', {
+  await request(base, '/api/collaboration/trips', {
     method: 'POST', token: owner.token, body: { id: 'route-3', title: '并发测试' }
   });
   for (const account of [a, b]) {

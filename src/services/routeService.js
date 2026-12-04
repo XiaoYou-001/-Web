@@ -1,4 +1,4 @@
-import { apiConfig } from '../config/api.js'
+import { apiConfig } from '../shared/config/api.js'
 import { ApiError, createApiClient } from './apiClient.js'
 
 // 当前页面使用本地 travel store；仅显式配置真实线路后端时启用此适配器。

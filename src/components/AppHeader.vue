@@ -50,7 +50,7 @@
 <script>
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
-import AppImage from '../ui/AppImage.js'
+import AppImage from '../shared/ui/AppImage.js'
 import MapPin from '~icons/lucide/map-pin'
 import Utensils from '~icons/lucide/utensils'
 import Map from '~icons/lucide/map'

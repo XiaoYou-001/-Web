@@ -241,6 +241,8 @@
                       <span class="reply-text">{{ msg.replyTo.content }}</span>
                     </div>
                   </div>
+                  <!-- renderContent 先对内容做 HTML 转义，只输出自己拼的链接/@提及标签，注入面已封死 -->
+                  <!-- eslint-disable-next-line vue/no-v-html -- 见上：输出由 renderContent 转义后构建 -->
                   <div class="message-content" v-html="renderContent(msg.content)"></div>
                   <div v-if="msg.type === 'message' && msg.userId === userId" class="message-delivery">
                     <span v-if="msg.status === 'pending'">
@@ -375,7 +377,7 @@
 
 <script>
 import chatViewModel from './chatViewModel.js'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 export default {
   name: 'ChatView',
   components: { FontAwesomeIcon },

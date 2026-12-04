@@ -120,7 +120,7 @@ test('target price of a subscription can be edited and validated from the hotel 
 
   // 重新初始化后（模拟刷新）目标价保留
   initialize();
-  const hotels2 = await createViewState(Hotels);
+  await createViewState(Hotels);
   assert.equal(travel.subscriptions[0].targetPrice, 300);
   assert.ok(original !== 300);
 });

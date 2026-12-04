@@ -1,5 +1,5 @@
 import { ApiError, apiErrorMessage } from './apiClient.js'
-import { apiConfig } from '../config/api.js'
+import { apiConfig } from '../shared/config/api.js'
 
 // 同行协商的服务端会话按本机账号隔离保存；它只保存随机令牌，不保存服务端密码。
 export const COLLAB_SESSION_PREFIX = 'collab_session:v1:'

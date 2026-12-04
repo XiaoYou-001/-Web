@@ -36,6 +36,11 @@ npm run start:backend
 
 Windows 也可以运行 `start-backend.bat`。该脚本在依赖缺失时通过 `npm ci` 安装锁定版本。
 
+`server.js` 只负责启动（加载 `.env` → `readServerConfig()` → `createApp()` → `listen()`）；
+路由挂载全部在 `server/app.js`，业务实现分别在 `server/domains/<域>/`，可复用基础设施在
+`server/shared/`。分层规则由 `scripts/arch-rules-server.mjs` 定义、`tests/architecture.test.js` 校验，
+新增接口的动作清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 默认地址为 `http://localhost:3001`：
 
 | 接口 | 用途 |
@@ -83,4 +88,4 @@ npm run build
 
 ## 当前限制
 
-当前服务只提供 AI 转发，不包含账号、线路、支付或短信业务接口；正式认证、限流及按部署环境收紧 CORS 仍需接入。线路页面继续使用按账号保存的本地数据，只有接入真实线路后端后才填写 `VITE_ROUTES_API_BASE_URL`。旧 `VITE_APP_API_BASE_URL` 作为线路适配器的兼容配置保留，不影响 AI 地址。
+当前服务提供 AI 转发（`server/domains/ai`）、协作账号（`server/shared/auth`）、同行协商（`server/domains/collaboration`）、行程只读分享（`server/domains/shares`）、高德代理（`server/domains/map`）与天气（`server/domains/weather`）；不包含支付或短信业务接口。正式认证、按部署环境收紧 CORS 仍需接入。线路页面继续使用按账号保存的本地数据，只有接入真实线路后端后才填写 `VITE_ROUTES_API_BASE_URL`。旧 `VITE_APP_API_BASE_URL` 作为线路适配器的兼容配置保留，不影响 AI 地址。

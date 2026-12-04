@@ -214,12 +214,23 @@ async function confirmSwap() {
   await sleep(350)
 }
 
+// wires: CDP 的记录是按「浏览器」而非按页面标签页生效的（会话在标签页之间共享），
+// 所以本脚本关闭后，s7 的账号 B 标签页仍会拦截 *api/weather*。必须在 finally 里显式解除，
+// 否则 s7 里创建的行程会在 s6 退出后集体请求失败（表现为 s6 之后的天气断言全挂）。
+let weatherBlocked = false
 async function blockWeather() {
   await page.send('Network.enable')
   await page.send('Network.setBlockedURLs', { urls: ['*api/weather*'] })
+  weatherBlocked = true
 }
 async function unblockWeather() {
   await page.send('Network.setBlockedURLs', { urls: [] })
+  weatherBlocked = false
+}
+// 兜底：即使本脚本在 blockWeather 与 unblockWeather 之间抛错，也必须解除拦截。
+async function releaseNetworkOverrides() {
+  if (!weatherBlocked) return
+  await unblockWeather().catch(() => {})
 }
 
 async function clickRefresh() {
@@ -436,6 +447,7 @@ try {
   bad('脚本执行异常', error.message)
   console.error(error)
 } finally {
+  await releaseNetworkOverrides()
   await page.close()
 }
 

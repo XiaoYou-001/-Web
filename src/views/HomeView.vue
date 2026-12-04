@@ -48,7 +48,7 @@
 </template>
 
 <script>
-import AppImage from '../ui/AppImage.js'
+import AppImage from '../shared/ui/AppImage.js'
 import { defineAsyncComponent } from 'vue'
 import { useTravelStore } from '../stores/travel.js'
 import { useAuthStore } from '../stores/auth.js'

@@ -13,13 +13,6 @@ const check = (name, condition, extra = '') => condition ? ok(name, extra) : bad
 const page = await launch({ port: 9226 })
 page.on('Runtime.exceptionThrown', p => p.exceptionDetails && results.push({ name: 'runtime-exception', pass: false, extra: p.exceptionDetails.exception?.description || p.exceptionDetails.text }))
 
-async function currentUserKey() {
-  return page.evaluate(`(() => {
-    const user = JSON.parse(localStorage.getItem('currentUser') || 'null')
-    return user && user.id ? 'travel_data:v1:' + encodeURIComponent(user.id) : null
-  })()`)
-}
-
 async function seedRoute(routeId) {
   const res = await page.evaluate(`(() => {
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null')

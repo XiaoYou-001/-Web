@@ -343,7 +343,7 @@ import TravelContextBanner from '../components/TravelContextBanner.vue'
 import AddToTravel from '../components/AddToTravel.vue'
 import { useTravelContext } from '../composables/useTravelContext.js'
 import { useFeedback } from '../composables/useFeedback.js'
-import AppImage from '../ui/AppImage.js'
+import AppImage from '../shared/ui/AppImage.js'
 import { ref, computed, onBeforeUnmount } from "vue";
 import { useAuthStore } from '../stores/auth.js'
 import { useTravelStore } from '../stores/travel.js'

@@ -2,7 +2,7 @@
 import { defineAsyncComponent, ref } from 'vue'
 import { Splide, SplideSlide } from '@splidejs/vue-splide'
 import '@splidejs/vue-splide/css/core'
-import AppImage from '../../ui/AppImage.js'
+import AppImage from '../../shared/ui/AppImage.js'
 import Pin from '~icons/lucide/map-pin'
 import Arrow from '~icons/lucide/arrow-up-right'
 

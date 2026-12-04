@@ -1,6 +1,6 @@
 // Local-only browser fixture. Uses synthetic data and a temporary store.
 import express from 'express';
-import {shareRouter} from '../../server/travelShares.js';
+import {shareRouter} from '../../server/domains/shares/travelShares.js';
 import {randomBytes,createHash} from 'node:crypto';
 import {mkdtemp,unlink,rmdir,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';

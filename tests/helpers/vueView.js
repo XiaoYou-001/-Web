@@ -6,9 +6,21 @@ import { renderToString } from 'vue/server-renderer';
 import { modalFocus } from '../../src/directives/modalFocus.js';
 import { routerKey } from 'vue-router';
 
+// 已迁移到 src/domains/<域>/ 的页面登记在此，其余页面仍在 src/views/。
+// 新增域时只需登记一次；测试代码继续按页面名调用，不感知物理路径。
+const DOMAIN_VIEWS = {
+  SoundscapeView: 'soundscape',
+  SoundRouteView: 'soundscape',
+  TimeMailView: 'timel'
+};
+
+/** 域页面统一放在 src/domains/<域>/views/ 下；旧页面仍在 src/views/。 */
+const DOMAIN_VIEW_SUBDIR = 'views';
+
 // 编译真实 SFC，不复制页面逻辑，也不需要浏览器或新增测试依赖。
 export async function loadView(name) {
-  return loadComponent(`views/${name}.vue`);
+  const domain = DOMAIN_VIEWS[name];
+  return loadComponent(domain ? `domains/${domain}/${DOMAIN_VIEW_SUBDIR}/${name}.vue` : `views/${name}.vue`);
 }
 
 export async function loadComponent(path) {

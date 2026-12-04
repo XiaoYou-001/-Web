@@ -5,7 +5,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { shareRouter } from '../server/travelShares.js';
+import { shareRouter } from '../server/domains/shares/travelShares.js';
 
 const identity=()=>{const managementToken=randomBytes(32).toString('hex');return {managementToken,id:createHash('sha256').update(managementToken).digest('hex').slice(0,36)}};
 const plan={title:'三日旅行',startDate:'2030-06-01',endDate:'2030-06-03',budget:9000,privateNote:'PRIVATE',days:[{date:'2030-06-01',activities:[{title:'景点',time:'09:00',description:'PRIVATE BOOKING',passport:'SECRET'}]}]};

@@ -380,7 +380,7 @@
 </template>
 
 <script>
-import { submitOnEnter } from '../ui/keyboard.js'
+import { submitOnEnter } from '../shared/ui/keyboard.js'
 import TravelWorkbench from '../components/TravelWorkbench.vue'
 import ActivityDelay from '../components/ActivityDelay.vue'
 import TodayItinerary from '../components/TodayItinerary.vue'
@@ -394,7 +394,7 @@ import { useFeedback } from '../composables/useFeedback.js'
 import itineraryService from '../services/itineraryService.js'
 import { inclusiveDayCount, parseDateOnly, addCalendarDays } from '../utils/date.js'
 import { scheduleProgress, defaultPersons, dailyBudgetRows as routeStatsDailyRows, perPerson, dailyAverage, calendarCells as routeStatsCalendarCells, monthTitle as routeStatsMonthTitle, destinationLabel as routeDestinationLabel } from '../utils/routeStats.js'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { reconcileMealExpenses } from '../utils/dining.js'
 import { storeToRefs } from 'pinia'
 import { searchPlaces, planJourney } from '../services/mapPlaces.js'

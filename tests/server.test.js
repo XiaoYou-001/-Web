@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { readServerConfig } from '../server/config.js';
+import { readServerConfig } from '../server/shared/config/serverConfig.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -151,7 +151,7 @@ test('disconnecting the browser request aborts the upstream AI connection', { ti
   const upstreamStarted = new Promise(resolve => { started = resolve; });
   const upstreamClosed = new Promise(resolve => { closed = resolve; });
   const upstream = createServer(async (req, res) => {
-    for await (const _chunk of req) { /* 等待完整请求体 */ }
+    for await (const chunk of req) { void chunk; /* 等到完整请求体被读完 */ }
     res.once('close', closed);
     started();
   });

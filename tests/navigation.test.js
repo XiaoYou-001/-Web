@@ -4,7 +4,7 @@ import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { scrollBehavior, pageTitle } from '../src/router/navigation.js';
 import { loadComponent } from './helpers/vueView.js';
-import { FontAwesomeIcon } from '../src/ui/navigationIcons.js';
+import { FontAwesomeIcon } from '../src/shared/ui/navigationIcons.js';
 
 test('navigation icon subset renders every entry icon without global registration', async () => {
   for (const icon of ['camera', 'map', 'route', 'ticket', 'ticket-simple', 'hotel', 'headset', 'comments', 'right-left', 'palette', 'arrow-right']) {

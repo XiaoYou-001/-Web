@@ -14,7 +14,7 @@
   </section>
 </template>
 <script setup>
-import { submitOnEnter } from '../ui/keyboard.js'
+import { submitOnEnter } from '../shared/ui/keyboard.js'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { searchPlaces, navigationLink, placeSearchLink } from '../services/mapPlaces.js'
 import { useAttractionMap } from '../composables/useAttractionMap.js'

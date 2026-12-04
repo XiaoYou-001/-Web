@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import Icons from 'unplugin-icons/vite'
 import vue from '@vitejs/plugin-vue'
-import { readApiConfig } from './src/config/api.js'
+import { readApiConfig } from './src/shared/config/api.js'
 import { offlineReader } from './scripts/offline-reader.mjs'
 
 // https://vite.dev/config/

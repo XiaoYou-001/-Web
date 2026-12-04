@@ -662,14 +662,14 @@ import { scheduleProgress } from '../utils/routeStats.js'
 import { preparationStats, preparationReminders } from '../utils/preparation.js'
 import { applyTravelMetadata } from '../utils/travelMetadata.js'
 import { useFeedback } from '../composables/useFeedback.js'
-import AppImage from '../ui/AppImage.js'
+import AppImage from '../shared/ui/AppImage.js'
 import { defineAsyncComponent, ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useTravelStore } from '../stores/travel.js'
 import itineraryService from '../services/itineraryService'
 import { inclusiveDayCount, parseDateOnly, localDateString } from '../utils/date.js'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 
 export default {
 components: { RestoreTrip: defineAsyncComponent(() => import('../components/RestoreTrip.vue')), TripDateRange: defineAsyncComponent(() => import('../components/TripDateRange.vue')), AppImage, FontAwesomeIcon },
@@ -700,7 +700,11 @@ onMounted(() => {
   if (!query || typeof query.city !== 'string' || !['杭州', '张家界', '桂林'].includes(query.city)) return
   try { inclusiveDayCount(query.start, query.end) } catch { return }
   if (!showModal.value) showCreateModal(query)
-  const { city, start, end, ...remaining } = query
+  // 清掉一次性入口参数，保留其余查询串（避免刷新后重复弹窗）
+  const remaining = { ...query }
+  delete remaining.city
+  delete remaining.start
+  delete remaining.end
   router.replace({ name: 'routes', query: remaining })
 })
 
@@ -1033,7 +1037,6 @@ if (!previewData.value) return []
 // 将推荐旅行的景点分配到每天
 const days = []
 let currentDay = []
-let dayIndex = 0
 
 previewData.value.attractions.forEach((attraction, index) => {
 currentDay.push({
@@ -1046,7 +1049,6 @@ description: getAttractionDescription(attraction.name)
 if ((index + 1) % 3 === 0 || index === previewData.value.attractions.length - 1) {
 days.push(currentDay)
 currentDay = []
-dayIndex++
 }
 })
 

@@ -190,7 +190,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { FontAwesomeIcon } from '../ui/fontAwesome.js'
+import { FontAwesomeIcon } from '../shared/ui/fontAwesome.js'
 import { useFeedback } from '../composables/useFeedback.js'
 import { apiClient, apiErrorMessage, isRequestCancelled } from '../services/apiClient.js'
 import { MAX_FORECAST_DAYS, loadRouteWeather } from '../services/weatherService.js'

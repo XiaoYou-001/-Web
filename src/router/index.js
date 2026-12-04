@@ -71,19 +71,19 @@ const routes = [
   {
     path: '/soundscape',
     name: 'soundscape',
-    component: () => import('../views/SoundscapeView.vue'),
+    component: () => import('../domains/soundscape/views/SoundscapeView.vue'),
     meta: { requiresAuth: false, header: true }
   },
   {
     path: '/soundscape/route',
     name: 'sound-route',
-    component: () => import('../views/SoundRouteView.vue'),
+    component: () => import('../domains/soundscape/views/SoundRouteView.vue'),
     meta: { requiresAuth: false, header: true }
   },
   {
     path: '/timel',
     name: 'timel',
-    component: () => import('../views/TimeMailView.vue'),
+    component: () => import('../domains/timel/views/TimeMailView.vue'),
     meta: { requiresAuth: true, header: true }
   },
   {

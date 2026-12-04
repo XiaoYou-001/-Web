@@ -36,7 +36,7 @@ test('booking without login never creates an order and stays informational', asy
 
 test('booking when logged in creates persisted pending orders that survive reload', async () => {
   registerUser('13800138000', 'test-pass'); auth.login('13800138000', 'test-pass');
-  let tickets = await createViewState(Tickets);
+  const tickets = await createViewState(Tickets);
   tickets.selectedTravel.value = { origin: '北京', destination: '上海', number: 'CA1001', date: '2030-01-01', seatTypes: [{ type: '商务舱', price: 1200 }] };
   tickets.chooseSeat(tickets.selectedTravel.value.seatTypes[0]);
   tickets.confirmBooking();
@@ -95,7 +95,7 @@ test('advance and cancel follow the order state machine and persist', async () =
 
   // 推进：待支付 → 已支付 → 已确认 → 已完成
   let order = profile.orders.value.find(o => o.id === orderId);
-  let p = profile.payOrder(order); feedback.settleConfirmation(true); await p;
+  const p = profile.payOrder(order); feedback.settleConfirmation(true); await p;
   order = profile.orders.value.find(o => o.id === orderId);
   const a1 = profile.advanceOrder(order); feedback.settleConfirmation(true); await a1;
   assert.equal(travel.orders[0].status, 'confirmed');
@@ -131,7 +131,7 @@ test('order review is only allowed on completed persisted orders and persists', 
 
   // 推进到已完成
   let order = profile.orders.value.find(o => o.id === orderId);
-  let p = profile.payOrder(order); feedback.settleConfirmation(true); await p;
+  const p = profile.payOrder(order); feedback.settleConfirmation(true); await p;
   order = profile.orders.value.find(o => o.id === orderId);
   const a1 = profile.advanceOrder(order); feedback.settleConfirmation(true); await a1;
   order = profile.orders.value.find(o => o.id === orderId);
