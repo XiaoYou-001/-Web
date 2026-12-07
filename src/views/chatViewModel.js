@@ -419,12 +419,13 @@ export default {
       let cursor = this.serverCursor()
       let added = 0
       try {
-        // 服务端历史文件最多保留 500 行，按 100 条一页最多翻 5 页即可覆盖。
+        // Database history is fully paginated by the service; legacy file history keeps its five-page limit.
         for (let page = 0; page < 5; page++) {
           const batch = await chatService.fetchHistory({ roomId, afterId: cursor, limit: 100 })
           if (this.currentRoom?.id !== roomId) break
           if (!Array.isArray(batch) || !batch.length) break
           added += this.mergeServerHistory(batch, { initial })
+          if (batch.complete) break
           const lastId = batch[batch.length - 1]?.id
           if (!lastId || lastId === cursor) break
           cursor = lastId
@@ -432,7 +433,9 @@ export default {
         }
         if (added) this.showReplayNotice(initial ? `已从服务器加载 ${added} 条历史消息` : `连接已恢复，已补收 ${added} 条消息`)
       } catch (error) {
-        if (error?.status === 503) {
+        if (error?.code === 'HISTORY_INCOMPLETE') {
+          this.chatError = error.message
+        } else if (error?.status === 503) {
           this.showReplayNotice('服务器未启用聊天记录存储，仅显示本机记录')
         } else {
           this.chatError = initial ? '服务器历史消息加载失败，可刷新页面重试' : '连接已恢复，但补收服务器消息失败；可刷新页面重试'

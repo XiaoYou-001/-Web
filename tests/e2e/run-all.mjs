@@ -25,7 +25,9 @@ const SCRIPTS = [
   { id: 's14', file: 'offline-reopen.mjs', title: '断网关闭并重新打开旅行', standalone: true },
   { id: 's15', file: 'soundscape.mjs', title: '城市声景与声音足迹' },
   { id: 's16', file: 'sound-route.mjs', title: '声音地图与多城声景串联' },
-  { id: 's17', file: 'share-card.mjs', title: '声景分享卡导出' }
+  { id: 's17', file: 'share-card.mjs', title: '声景分享卡导出' },
+  { id: 's18', file: 'ai-constraints.mjs', title: 'AI 约束与未知信息提示（受控响应）' },
+  { id: 's19', file: 'route-optimization.mjs', title: '路线优化比较、确认、撤销与保存' }
 ]
 
 const args = process.argv.slice(2)

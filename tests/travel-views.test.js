@@ -88,7 +88,7 @@ test('invalid route dates do not save or close the editor', async () => {
 test('generated itinerary keeps dates, preferences and daily activities when saved as route', async (t) => {
   const original = apiClient.request;
   t.after(() => { apiClient.request = original; });
-  apiClient.request = async () => ({ choices: [{ message: { content: JSON.stringify({ days: ['2030-12-01','2030-12-02','2030-12-03'].map(date => ({ date, activities: [{ time: '09:00', title: '模型推荐景点', description: '预约后参观' }] })) }) } }] });
+  apiClient.request = async () => ({ days: ['2030-12-01','2030-12-02','2030-12-03'].map(date => ({ date, activities: [{ time: '09:00', title: '模型推荐景点', description: '预约后参观' }] })) });
   const state = await createViewState(Routes);
   state.showItineraryModal.value = true;
   state.itineraryPlan.value = { destination: '北京', startDate: '2030-12-01', endDate: '2030-12-03', budget: 1000, persons:3, pace: 'normal', preferences: ['culture'] };

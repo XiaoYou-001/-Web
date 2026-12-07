@@ -21,3 +21,11 @@ AMAP_SECURITY_JS_CODE=''
 
 CHAT_AUTH_SECRET=''
 CHAT_ADMIN_SECRET=''
+# PostgreSQL (URL-encode special characters in the URL password).
+POSTGRES_PASSWORD=replace-with-a-random-password
+DATABASE_URL=postgres://travel:replace-with-a-random-password@postgres:5432/travel
+# Optional internal metrics and isolated business probes. Do not use a real person's phone.
+MONITOR_SECRET=
+SYNTHETIC_PHONE=13900009999
+SYNTHETIC_PASSWORD=
+SYNTHETIC_AI=0

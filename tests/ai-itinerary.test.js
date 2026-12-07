@@ -6,18 +6,16 @@ const day = { date: plan.startDate, activities: [{ time: '09:00', title: '故宫
 test('uses customer service model endpoint and preserves requirements and cancellation', async () => {
   const signal = new AbortController().signal
   const service = createAiItineraryService({ request: async (path, options) => {
-    assert.equal(path, 'ai/chat')
-    assert.equal(options.json.model, 'open-source-llm')
-    assert.equal(options.json.purpose, 'itinerary')
+    assert.equal(path, 'ai/itinerary')
     assert.equal(options.signal, signal)
-    assert.deepEqual(JSON.parse(options.json.message), plan)
-    return { choices: [{ message: { content: JSON.stringify({ days: [day] }) } }] }
+    assert.deepEqual(options.json, plan)
+    return { days: [day] }
   } })
-  assert.deepEqual((await service.generate(plan, { signal })).days, [day])
+  assert.equal((await service.generate(plan, { signal })).days[0].activities[0].title, day.activities[0].title)
 })
 test('rejects incomplete, invalid dates and malformed activities', async () => {
   for (const days of [[], [{ ...day, date: '2030-06-02' }], [{ ...day, activities: [] }], [{ ...day, activities: [{ time: '25:00', title: 'x', description: 'x' }] }]]) {
-    const service = createAiItineraryService({ request: async () => ({ choices: [{ message: { content: JSON.stringify({ days }) } }] }) })
+    const service = createAiItineraryService({ request: async () => ({ days }) })
     await assert.rejects(service.generate(plan), { code: 'INVALID_RESPONSE' })
   }
 })
@@ -27,7 +25,7 @@ test('propagates upstream failures without template fallback', async () => {
   await assert.rejects(service.generate({ ...plan, budget: -1 }), /预算/)
 })
 
-test('reports model truncation explicitly instead of a JSON format failure', async () => {
-  const service = createAiItineraryService({ request: async () => ({ choices: [{ finish_reason: 'length', message: { content: '{"days":[' } }] }) })
+test('propagates explicit truncation errors from the dedicated backend', async () => {
+  const service = createAiItineraryService({ request: async () => { throw new Error('模型输出达到长度限制') } })
   await assert.rejects(service.generate(plan), /输出达到长度限制/)
 })

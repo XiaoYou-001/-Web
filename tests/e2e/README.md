@@ -2,6 +2,8 @@
 
 这些脚本用 Chrome DevTools Protocol 驱动真实 Chrome/Edge，验证行程工作台、同行协作和聊天室的关键交互。它们独立于 `npm test` 的单元和组件测试运行。
 
+新增 `s18` 验证专用 AI 行程接口的页面契约：使用受控响应验证未知信息提示、估算说明、冲突反馈和错误后清空旧结果；不调用真实模型。运行 `npm run test:e2e -- --only=s18`。
+
 ## 前置条件
 
 - Node.js 22 或更新版本（使用全局 `fetch` 与 `WebSocket`，无需安装 Puppeteer/Playwright）。

@@ -17,6 +17,7 @@
 !go-chat-server/go.mod
 !go-chat-server/go.sum
 !go-chat-server/main.go
+!go-chat-server/durable.go
 !deploy/
 !deploy/Caddyfile
 !deploy/Dockerfile

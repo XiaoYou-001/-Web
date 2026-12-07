@@ -2,6 +2,7 @@ import { readSSE } from './sse.js'
 import { apiConfig } from '../shared/config/api.js'
 
 const messages = {
+  PLAN_CONFLICT: '行程仍有时间或预算冲突，请调整预算、日期或活动要求后重新生成。',
   VALIDATION: '请求参数无效，请检查后重试。',
   CANCELLED: '请求已取消。',
   TIMEOUT: '服务响应超时，请稍后重试。',
@@ -39,7 +40,7 @@ export const isRequestCancelled = error => error instanceof ApiError && error.co
 export const apiErrorMessage = error => error instanceof ApiError ? error.message : messages.HTTP_ERROR
 
 function responseError(status, data) {
-  const knownCodes = ['AI_NOT_CONFIGURED', 'AI_AUTH_FAILED', 'AI_ENDPOINT_INVALID', 'WEATHER_UPSTREAM_FAILED', 'WEATHER_TIMEOUT', 'WEATHER_INVALID_RESPONSE', 'TIMEOUT', 'VALIDATION', 'INVALID_RESPONSE', 'RATE_LIMIT', 'SERVICE_UNAVAILABLE', 'SERVER_ERROR']
+  const knownCodes = ['PLAN_CONFLICT', 'AI_NOT_CONFIGURED', 'AI_AUTH_FAILED', 'AI_ENDPOINT_INVALID', 'WEATHER_UPSTREAM_FAILED', 'WEATHER_TIMEOUT', 'WEATHER_INVALID_RESPONSE', 'TIMEOUT', 'VALIDATION', 'INVALID_RESPONSE', 'RATE_LIMIT', 'SERVICE_UNAVAILABLE', 'SERVER_ERROR']
   let code = status === 200 ? 'BUSINESS_ERROR' : status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN'
     : status === 404 ? 'NOT_FOUND' : status === 429 ? 'RATE_LIMIT'
       : status === 504 ? 'TIMEOUT' : status === 502 || status === 503 ? 'SERVICE_UNAVAILABLE'

@@ -9,6 +9,7 @@ import sqlite3
 import ssl
 import threading
 import time
+from runtime_metrics import summarize
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from email.message import EmailMessage
@@ -27,6 +28,11 @@ PROBES = {
     "chat": ("公共聊天", "/history?roomId=general&limit=1", "公共房间返回消息列表", "用户可能无法读取聊天历史", "检查 Go 服务日志及历史接口"),
     "models": ("AI 模型目录", "/api/ai/models", "模型列表至少包含一个模型", "客户端可能无法加载模型目录", "检查 Node 模型配置和 API 路由"),
 }
+if os.getenv("SYNTHETIC_URL"):
+    PROBES["business"] = ("业务闭环", "/", "写入回读与持久化聊天收发成功", "用户可能无法保存或发送消息", "检查数据库、协作鉴权与聊天持久化")
+for metric, variable, label in [("api_metrics", "METRICS_API_URL", "API 运行指标"), ("chat_metrics", "METRICS_CHAT_URL", "聊天运行指标")]:
+    if os.getenv(variable):
+        PROBES[metric] = (label, "/", "API P95桶上界≤500ms、错误率≤1%；聊天平均确认≤500ms且无新增存储错误", "写入或消息确认可能变慢或失败", "检查数据库锁等待、连接池、消息队列及错误计数")
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -44,6 +50,18 @@ def validate(key, status, headers, body):
     data = json.loads(body)
     if not isinstance(data, dict):
         return False
+    if key in {"api_metrics", "chat_metrics"}:
+        counters = data.get("counters", data)
+        required = "requests_total" if key == "api_metrics" else "durable_acks_total"
+        return isinstance(counters, dict) and isinstance(counters.get(required), (int, float)) and all(isinstance(v, (int, float)) and v >= 0 for v in counters.values())
+    if key == "business":
+        from datetime import datetime, timezone
+        try:
+            checked = datetime.fromisoformat(data["checkedAt"].replace("Z", "+00:00"))
+            age = (datetime.now(timezone.utc) - checked).total_seconds()
+            return data.get("ok") is True and 0 <= age < 660
+        except (KeyError, ValueError, TypeError):
+            return False
     if key == "api":
         return data.get("status") == "ok"
     if key == "chat":
@@ -59,15 +77,27 @@ def probe(key, cfg):
         auth = (cfg["site_user"] + ":" + cfg["site_password"]).encode()
         headers["Authorization"] = "Basic " + base64.b64encode(auth).decode()
     start = time.monotonic()
+    metric = key in {"api_metrics", "chat_metrics"}
+    if metric:
+        headers["X-Monitor-Secret" if key == "api_metrics" else "X-Chat-Admin-Secret"] = os.getenv("MONITOR_SECRET" if key == "api_metrics" else "CHAT_ADMIN_SECRET", "")
     try:
-        req = Request(origin + PROBES[key][1], headers=headers)
+        target = os.environ["METRICS_API_URL" if key == "api_metrics" else "METRICS_CHAT_URL"] if metric else os.environ["SYNTHETIC_URL"] if key == "business" else origin + PROBES[key][1]
+        req = Request(target, headers=headers)
         try:
             response = build_opener(NoRedirect).open(req, timeout=10)
         except HTTPError as exc:
             response = exc
         with response:
-            passed = validate(key, response.status, response.headers, response.read(524289))
+            body = response.read(524289)
+            passed = validate(key, response.status, response.headers, body)
+            if metric and passed:
+                return True, round((time.monotonic()-start)*1000), "已读取运行计数", json.loads(body)
             note = f"HTTP {response.status}" + ("" if passed else " · 响应不符合预期")
+            if key == "business" and not passed:
+                payload = json.loads(body)
+                step = payload.get("failedStep") if isinstance(payload, dict) else None
+                if step in {"authentication", "collaboration-write-read", "ledger-idempotency", "durable-chat-delivery", "ai-generation"}:
+                    note += " · " + step
     except (ValueError, OSError, EOFError) as exc:
         passed, note = False, type(exc).__name__
     return passed, round((time.monotonic() - start) * 1000), note
@@ -92,11 +122,19 @@ def initialize(db):
             id INTEGER PRIMARY KEY, key TEXT, state TEXT, at INTEGER, attempts INTEGER DEFAULT 0,
             next_try INTEGER DEFAULT 0, sent INTEGER
         );
+        CREATE TABLE IF NOT EXISTS runtime_metrics(key TEXT PRIMARY KEY, at INTEGER NOT NULL, raw TEXT NOT NULL, summary TEXT NOT NULL);
     """)
 
 
-def record(db, key, ok, ms, note, now):
+def record(db, key, ok, ms, note, now, metrics=None):
     with db:
+        if metrics is not None:
+            prior = db.execute("SELECT raw FROM runtime_metrics WHERE key=?", (key,)).fetchone()
+            summary = summarize(key, metrics, json.loads(prior[0]) if prior else None)
+            ok = not summary["failed"]
+            ms = summary.get("p95UpperMs") if key == "api_metrics" else summary.get("meanAckMs")
+            note = json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
+            db.execute("INSERT OR REPLACE INTO runtime_metrics VALUES(?,?,?,?)", (key, now, json.dumps(metrics), note))
         old = db.execute("SELECT state,failures FROM states WHERE key=?", (key,)).fetchone()
         previous, count = old if old else ("等待采样", 0)
         failures = 0 if ok else count + 1
@@ -169,6 +207,9 @@ def snapshot(db, now, window="1h"):
         items.append(dict(key=key,name=name,scope=scope,impact=impact,action=action,state=label,latest=latest,
                           stats=dict(totals),trend=[dict(r) for r in trend],recent=[dict(r) for r in recent],
                           history=[bool(row["ok"]) for row in reversed(rows)]))
+        runtime = db.execute("SELECT summary FROM runtime_metrics WHERE key=?", (key,)).fetchone()
+        if runtime:
+            items[-1]["runtime"] = json.loads(runtime[0])
     pending = db.execute("SELECT COUNT(*) FROM mail WHERE sent IS NULL").fetchone()[0]
     events = db.execute("""
         SELECT key,state,at,attempts,sent FROM mail WHERE at BETWEEN ? AND ?
@@ -184,7 +225,8 @@ def schedule(cfg):
             start = time.monotonic()
             jobs = {key: pool.submit(probe,key,cfg) for key in PROBES}
             for key, job in jobs.items():
-                record(db, key, *job.result(), int(time.time()))
+                outcome = job.result()
+                record(db, key, *outcome[:3], int(time.time()), metrics=outcome[3] if len(outcome)>3 else None)
             now = int(time.time())
             with db:
                 db.execute("DELETE FROM samples WHERE at<?", (now-30*86400,))

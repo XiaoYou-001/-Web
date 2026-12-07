@@ -9,6 +9,20 @@ x-runtime: &runtime
       max-file: "3"
 
 services:
+  postgres:
+    <<: *runtime
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: travel
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel -d travel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
   web:
     <<: *runtime
     image: travel-web-frontend:local
@@ -45,6 +59,8 @@ services:
       dockerfile: deploy/Dockerfile
       target: api
     environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL with URL-encoded password}
+      MONITOR_SECRET: ${MONITOR_SECRET:-}
       PORT: "3001"
       GLAI2_API_KEY: ${GLAI2_API_KEY:-}
       AI_API_ENDPOINT: ${AI_API_ENDPOINT:-https://glai2.wuxidata.com.cn:4001/v1/chat/completions}
@@ -66,6 +82,9 @@ services:
       start_period: 15s
       retries: 3
     mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   chat:
     <<: *runtime
@@ -75,14 +94,40 @@ services:
       dockerfile: deploy/Dockerfile
       target: chat
     environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
       CHAT_AUTH_SECRET: ${CHAT_AUTH_SECRET:?Set CHAT_AUTH_SECRET}
       CHAT_ADMIN_SECRET: ${CHAT_ADMIN_SECRET:?Set CHAT_ADMIN_SECRET}
       CHAT_HISTORY_DIR: /data/history
     volumes:
       - chat_history:/data/history
     mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  synthetic:
+    <<: *runtime
+    profiles: [monitoring]
+    image: node:22-alpine
+    command: ["node", "/app/synthetic.mjs", "--serve"]
+    volumes:
+      - ./monitoring/synthetic.mjs:/app/synthetic.mjs:ro
+    environment:
+      SYNTHETIC_API: http://api:3001
+      SYNTHETIC_WS: ws://chat:8080
+      SYNTHETIC_PHONE: ${SYNTHETIC_PHONE:-13900009999}
+      SYNTHETIC_PASSWORD: ${SYNTHETIC_PASSWORD:-}
+      SYNTHETIC_AI: ${SYNTHETIC_AI:-0}
+    ports:
+      - "127.0.0.1:8091:8091"
+    depends_on:
+      api:
+        condition: service_healthy
+      chat:
+        condition: service_started
 
 volumes:
+  postgres_data:
   shares:
   collaboration:
   chat_history:

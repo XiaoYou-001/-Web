@@ -2,6 +2,8 @@
 
 Vue 3 + Vite 旅游应用，包含线路规划、景点与酒店浏览、票务演示、AI 客服和 Go WebSocket 聊天服务。
 
+新增的事务存储、聊天持久化确认、AI 约束规划、故障实验和业务监控见 [可靠性实施与迁移手册](RELIABILITY.md)。生产 Compose 现在使用 PostgreSQL；已有文件数据必须先按手册停写、备份和迁移。下文的 JSON 文件、500 条历史与内存去重限制适用于未设置 `DATABASE_URL` 的兼容演示模式。
+
 使用 Docker Compose 构建、启动和验收完整服务，请参见[部署手册](deploy/README.md)。
 
 架构约定（分层、业务域目录契约、新增域/接口的动作清单）见 [ARCHITECTURE.md](ARCHITECTURE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。这些规则由 ESLint 的 `boundaries` 规则和 `tests/architecture.test.js` 机器强制，改架构只需改 `scripts/arch-rules*.mjs`。

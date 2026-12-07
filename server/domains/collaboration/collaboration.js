@@ -1,3 +1,4 @@
+import { transactionalResponse } from '../../shared/storage/postgres.js';
 import express from 'express';
 import { recordSharedExpense, sharedLedgerView } from './sharedLedger.js';
 import { CollabError, optionalDate, optionalId, optionalText, sanitizeDays, text } from '../../../src/utils/sharedItinerary.js';
@@ -173,6 +174,7 @@ export function signChatToken({ secret, accountId, name, roomId, now = Date.now(
 
 export function createCollaborationRouter({
   directory,
+  store,
   now = Date.now,
   chatSecret = '',
   chatInternalUrl = '',
@@ -182,7 +184,7 @@ export function createCollaborationRouter({
   if (!directory) throw new Error('缺少协作数据存储目录');
   const root = resolve(directory);
   const tripsDir = join(root, 'trips');
-  const auth = createAuthService({ directory: root, now });
+  const auth = createAuthService({ directory: root, now, store });
   const chatConfigured = validSecret(chatSecret);
   const chatRevokeConfigured = validSecret(chatAdminSecret) && Boolean(chatInternalUrl);
   const router = express.Router();
@@ -197,9 +199,9 @@ export function createCollaborationRouter({
     return join(tripsDir, `${tripId}.json`);
   }
 
-  function readTrip(tripId) {
+  async function readTrip(tripId) {
     if (!validTripId(tripId)) throw new CollabError('NOT_FOUND', '旅行协作空间不存在', 404);
-    const trip = readJSON(tripPath(tripId), null);
+    const trip = store ? await store.read('trips/' + tripId, null) : readJSON(tripPath(tripId), null);
     if (!trip) throw new CollabError('NOT_FOUND', '旅行协作空间不存在或已被删除', 404);
     if (!Array.isArray(trip.members) || !Array.isArray(trip.candidates) || !Array.isArray(trip.votes) ||
         !Array.isArray(trip.comments) || !Array.isArray(trip.tasks) || !Array.isArray(trip.invites) ||
@@ -209,21 +211,22 @@ export function createCollaborationRouter({
     return trip;
   }
 
-  function writeTrip(trip, { touch = true } = {}) {
+  async function writeTrip(trip, { touch = true } = {}) {
     if (touch) {
       trip.updatedAt = new Date(now()).toISOString();
       trip.version = Number(trip.version || 0) + 1;
     }
-    atomicWrite(tripPath(trip.id), trip);
+    if (store) await store.write('trips/' + trip.id, trip); else atomicWrite(tripPath(trip.id), trip);
   }
 
-  function requireAuth(req) {
-    const account = auth.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
+  async function requireAuth(req) {
+    const account = await auth.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
     if (!account) throw new CollabError('AUTH_REQUIRED', '请先登录协作账号', 401);
     return account;
   }
 
-  function activeTripCount() {
+  async function activeTripCount() {
+    if (store) return (await store.list()).length;
     try {
       return readdirSync(tripsDir).filter(name => /^[A-Za-z0-9_-]{1,64}\.json$/.test(name)).length;
     } catch (error) {
@@ -232,18 +235,18 @@ export function createCollaborationRouter({
     }
   }
 
-  function findInvite(code) {
+  async function findInvite(code) {
     if (typeof code !== 'string' || !CODE.test(code.trim())) return null;
     const wanted = digest(code.trim());
     let names;
     try {
-      names = readdirSync(tripsDir).filter(name => /^[A-Za-z0-9_-]{1,64}\.json$/.test(name));
+      names = store ? await store.list() : readdirSync(tripsDir).filter(name => /^[A-Za-z0-9_-]{1,64}\.json$/.test(name));
     } catch (error) {
       if (error.code === 'ENOENT') return null;
       throw error;
     }
     for (const name of names) {
-      const trip = readJSON(join(tripsDir, name), null);
+      const trip = store ? await store.read(name, null) : readJSON(join(tripsDir, name), null);
       if (!trip || !Array.isArray(trip.invites)) continue;
       for (const invite of trip.invites) {
         if (!invite || typeof invite.codeHash !== 'string' || invite.expiresAt <= now()) continue;
@@ -284,6 +287,11 @@ export function createCollaborationRouter({
   }
 
   function revokeChat(tripId, accountId, { revoked = true } = {}) {
+    if (store) return store.afterCommit(() => sendRevocation(tripId, accountId, revoked));
+    sendRevocation(tripId, accountId, revoked);
+  }
+
+  function sendRevocation(tripId, accountId, revoked) {
     if (!chatAdminSecret || !validSecret(chatAdminSecret) || !chatInternalUrl || typeof fetchImpl !== 'function') return;
     try {
       const url = new URL('/internal/revoke', chatInternalUrl).href;
@@ -299,8 +307,8 @@ export function createCollaborationRouter({
   }
 
   function route(handler) {
-    return (req, res) => {
-      try { handler(req, res); } catch (error) { sendError(res, error); }
+    return async (req, res) => {
+      try { await transactionalResponse(store, 'trip:' + (req.params.tripId || req.body?.id || 'registry'), res, response => handler(req, response)); } catch (error) { sendError(res, error); }
     };
   }
 
@@ -315,17 +323,17 @@ export function createCollaborationRouter({
   }));
 
   // 创建协作空间。行程 id 由客户端生成，但创建者身份必须来自服务端会话。
-  router.post('/trips', route((req, res) => {
-    const account = requireAuth(req);
+  router.post('/trips', route(async (req, res) => {
+    const account = await requireAuth(req);
     const { id, title } = req.body || {};
     if (!validTripId(id)) throw new CollabError('VALIDATION', '旅行 ID 格式不正确', 400);
     const name = text(title, 1, 120, '旅行名称');
     const candidates = sanitizeCandidates(req.body?.candidates) || [];
-    const existing = readJSON(tripPath(id), null);
+    const existing = store ? await store.read('trips/' + id, null) : readJSON(tripPath(id), null);
     if (existing) {
       throw new CollabError('TRIP_EXISTS', '该旅行的协作空间已存在，请直接打开或加入', 409);
     }
-    if (activeTripCount() >= MAX_TRIPS) throw new CollabError('SERVICE_UNAVAILABLE', '协作空间数量已达上限', 503);
+    if (await activeTripCount() >= MAX_TRIPS) throw new CollabError('SERVICE_UNAVAILABLE', '协作空间数量已达上限', 503);
     const at = new Date(now()).toISOString();
     const trip = {
       id,
@@ -346,14 +354,14 @@ export function createCollaborationRouter({
       tasks: [],
       revokedMembers: []
     };
-    writeTrip(trip, { touch: false });
+    await writeTrip(trip, { touch: false });
     res.status(201).json({ trip: view(trip, account.id) });
   }));
 
   // 邀请码是可重复使用的加入凭证，直到过期或被组织者取消。
-  router.post('/invites/accept', route((req, res) => {
-    const account = requireAuth(req);
-    const found = findInvite(req.body?.code);
+  router.post('/invites/accept', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const found = await findInvite(req.body?.code);
     if (!found) throw new CollabError('INVITE_INVALID', '邀请码无效、已过期或已被取消', 404);
     const { trip, invite } = found;
     if (memberOf(trip, account.id)) {
@@ -369,21 +377,21 @@ export function createCollaborationRouter({
     });
     // 之前被移除的账号重新加入后恢复聊天权限，否则旧令牌拉黑会误伤新会话。
     const restored = clearChatRevocation(trip, account.id);
-    writeTrip(trip);
+    await writeTrip(trip);
     if (restored) revokeChat(trip.id, account.id, { revoked: false });
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.get('/trips/:tripId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.get('/trips/:tripId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireMember(trip, account.id);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.put('/trips/:tripId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.put('/trips/:tripId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireEditor(trip, account.id);
     const version = Number(req.body?.version);
     if (!Number.isInteger(version)) throw new CollabError('VALIDATION', '缺少协作数据版本号', 400);
@@ -411,13 +419,13 @@ export function createCollaborationRouter({
         changed = true;
       }
     }
-    if (changed) writeTrip(trip);
+    if (changed) await writeTrip(trip);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/invites', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/invites', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireOwner(trip, account.id);
     const role = req.body?.role === 'viewer' ? 'viewer' : 'member';
     const canEdit = role === 'member' && req.body?.canEdit === true;
@@ -439,7 +447,7 @@ export function createCollaborationRouter({
       expiresAt: now() + days * 24 * 60 * 60 * 1000
     };
     trip.invites.push(invite);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.status(201).json({
       code,
       invite: { id: invite.id, role, canEdit, expiresAt: invite.expiresAt, codePreview: invite.codePreview },
@@ -447,21 +455,21 @@ export function createCollaborationRouter({
     });
   }));
 
-  router.delete('/trips/:tripId/invites/:inviteId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.delete('/trips/:tripId/invites/:inviteId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireOwner(trip, account.id);
     if (!INVITE_ID.test(req.params.inviteId)) throw new CollabError('NOT_FOUND', '邀请不存在', 404);
     const before = trip.invites.length;
     trip.invites = trip.invites.filter(invite => invite.id !== req.params.inviteId);
     if (trip.invites.length === before) throw new CollabError('NOT_FOUND', '邀请不存在', 404);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.patch('/trips/:tripId/members/:accountId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.patch('/trips/:tripId/members/:accountId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireOwner(trip, account.id);
     if (!ACCOUNT_ID.test(req.params.accountId)) throw new CollabError('NOT_FOUND', '成员不存在', 404);
     const target = memberOf(trip, req.params.accountId);
@@ -471,14 +479,14 @@ export function createCollaborationRouter({
     const next = target.role === 'viewer' ? false : req.body.canEdit;
     if (target.canEdit !== next) {
       target.canEdit = next;
-      writeTrip(trip);
+      await writeTrip(trip);
     }
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.delete('/trips/:tripId/members/:accountId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.delete('/trips/:tripId/members/:accountId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireOwner(trip, account.id);
     if (!ACCOUNT_ID.test(req.params.accountId)) throw new CollabError('NOT_FOUND', '成员不存在', 404);
     if (req.params.accountId === trip.creatorId) throw new CollabError('OWNER_PROTECTED', '不能移除组织者', 400);
@@ -487,28 +495,28 @@ export function createCollaborationRouter({
     markChatRevoked(trip, req.params.accountId);
     // 移除成员时同时作废旧邀请，避免被移除者用旧邀请码立即重新加入。
     trip.invites = [];
-    writeTrip(trip);
+    await writeTrip(trip);
     revokeChat(trip.id, req.params.accountId);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/leave', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/leave', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     if (member.role === 'owner') {
       throw new CollabError('OWNER_CANNOT_LEAVE', '组织者不能直接退出；请先移除成员，或保留该协作空间', 409);
     }
     removeMemberState(trip, account.id);
     markChatRevoked(trip, account.id);
-    writeTrip(trip);
+    await writeTrip(trip);
     revokeChat(trip.id, account.id);
     res.status(204).end();
   }));
 
-  router.post('/trips/:tripId/votes', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/votes', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireWriter(trip, account.id);
     const candidateId = optionalId(req.body?.candidateId, CANDIDATE_ID, '候选地点 ID');
     if (!candidateId || !trip.candidates.some(candidate => candidate.id === candidateId)) {
@@ -538,22 +546,22 @@ export function createCollaborationRouter({
       trip.votes[index].updatedAt = new Date(now()).toISOString();
       changed = true;
     }
-    if (changed) writeTrip(trip);
+    if (changed) await writeTrip(trip);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/ledger/expenses', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/ledger/expenses', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const payer = requireWriter(trip, account.id);
     const added = recordSharedExpense(trip, payer, req.body || {}, now());
-    if (added) writeTrip(trip);
+    if (added) await writeTrip(trip);
     res.status(added ? 201 : 200).json({ trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/comments', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/comments', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireWriter(trip, account.id);
     const content = text(req.body?.content, 1, 500, '留言');
     const dayDate = optionalDate(req.body?.dayDate);
@@ -569,13 +577,13 @@ export function createCollaborationRouter({
     };
     trip.comments.push(comment);
     if (trip.comments.length > MAX_COMMENTS) trip.comments = trip.comments.slice(-MAX_COMMENTS);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.status(201).json({ comment, trip: view(trip, account.id) });
   }));
 
-  router.delete('/trips/:tripId/comments/:commentId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.delete('/trips/:tripId/comments/:commentId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     const index = trip.comments.findIndex(comment => comment.id === req.params.commentId);
     if (index < 0) throw new CollabError('NOT_FOUND', '留言不存在', 404);
@@ -583,13 +591,13 @@ export function createCollaborationRouter({
       throw new CollabError('FORBIDDEN', '只能删除自己的留言', 403);
     }
     trip.comments.splice(index, 1);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.json({ trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/tasks', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/tasks', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireWriter(trip, account.id);
     if (trip.tasks.length >= MAX_TASKS) throw new CollabError('TASK_LIMIT', `任务最多${MAX_TASKS}个`, 409);
     const title = text(req.body?.title, 1, 120, '任务名称');
@@ -611,7 +619,7 @@ export function createCollaborationRouter({
       completedAt: null
     };
     trip.tasks.push(task);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.status(201).json({ task, trip: view(trip, account.id) });
   }));
 
@@ -621,9 +629,9 @@ export function createCollaborationRouter({
     return task;
   }
 
-  router.post('/trips/:tripId/tasks/:taskId/claim', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/tasks/:taskId/claim', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     requireWriter(trip, account.id);
     const task = taskOf(trip, req.params.taskId);
     if (task.claimedBy && task.claimedBy !== account.id) {
@@ -634,14 +642,14 @@ export function createCollaborationRouter({
       task.claimedBy = account.id;
       task.claimedByName = account.nickname;
       task.claimedAt = new Date(now()).toISOString();
-      writeTrip(trip);
+      await writeTrip(trip);
     }
     res.json({ task, trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/tasks/:taskId/release', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/tasks/:taskId/release', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     const task = taskOf(trip, req.params.taskId);
     if (task.claimedBy !== account.id && member.role !== 'owner') {
@@ -651,14 +659,14 @@ export function createCollaborationRouter({
       task.claimedBy = null;
       task.claimedByName = '';
       task.claimedAt = null;
-      writeTrip(trip);
+      await writeTrip(trip);
     }
     res.json({ task, trip: view(trip, account.id) });
   }));
 
-  router.post('/trips/:tripId/tasks/:taskId/complete', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/tasks/:taskId/complete', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     const task = taskOf(trip, req.params.taskId);
     if (task.claimedBy !== account.id && member.role !== 'owner') {
@@ -667,28 +675,28 @@ export function createCollaborationRouter({
     const completed = req.body?.completed !== false;
     if (Boolean(task.completedAt) !== completed) {
       task.completedAt = completed ? new Date(now()).toISOString() : null;
-      writeTrip(trip);
+      await writeTrip(trip);
     }
     res.json({ task, trip: view(trip, account.id) });
   }));
 
-  router.delete('/trips/:tripId/tasks/:taskId', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.delete('/trips/:tripId/tasks/:taskId', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     const task = taskOf(trip, req.params.taskId);
     if (task.createdBy !== account.id && member.role !== 'owner') {
       throw new CollabError('FORBIDDEN', '只能删除自己创建的任务', 403);
     }
     trip.tasks = trip.tasks.filter(item => item.id !== task.id);
-    writeTrip(trip);
+    await writeTrip(trip);
     res.json({ trip: view(trip, account.id) });
   }));
 
   // 聊天令牌只在成员关系有效时签发；房间固定为 trip-<tripId>。
-  router.post('/trips/:tripId/chat-token', route((req, res) => {
-    const account = requireAuth(req);
-    const trip = readTrip(req.params.tripId);
+  router.post('/trips/:tripId/chat-token', route(async (req, res) => {
+    const account = await requireAuth(req);
+    const trip = await readTrip(req.params.tripId);
     const member = requireMember(trip, account.id);
     if (member.role === 'viewer') throw new CollabError('FORBIDDEN', '只读成员不能进入聊天室', 403);
     if (!chatConfigured) throw new CollabError('CHAT_NOT_CONFIGURED', '聊天鉴权尚未配置，暂时不能进入同行聊天室', 503);

@@ -14,7 +14,7 @@ function draw() {
     c.width=w*devicePixelRatio; c.height=h*devicePixelRatio;
     ctx.scale(devicePixelRatio,devicePixelRatio);
     if(!data) return;
-    const points=data.items.find(i=>i.key===selected).trend;
+    const points=data.items.find(i=>i.key===selected).trend.filter(p=>p.ms!==null);
     const max=Math.max(10,...points.map(p=>p.ms))*1.12,left=35;
     ctx.font="11px monospace";ctx.fillStyle="#afbec4";
     for(const ratio of [0,0.5,1]){
@@ -71,6 +71,14 @@ function show() {
     text("peak","时段峰值 "+(item.stats.peak==null?"—":item.stats.peak+" ms"));
     text("from",fmt(data.since,true));text("to",fmt(data.now,true));text("unit",data.bucket/60+" 分钟均值");
     text("hint",["故障","重试中"].includes(item.state)?item.impact+"。"+item.action:"");
+    const runtime=$("runtime");runtime.replaceChildren();
+    if(item.runtime){
+        const r=item.runtime;
+        runtime.append(node("p",item.key==="api_metrics"?
+            `本采样区间：请求 ${r.requests??'等待基线'} · 错误率 ${r.errorRate==null?'—':(r.errorRate*100).toFixed(2)+'%'} · P95 桶上界 ${r.p95UpperMs==null?'未确定':r.p95UpperMs+' ms'}`:
+            `本采样区间：持久化确认 ${r.acknowledged??'等待基线'} · 平均确认 ${r.meanAckMs??'—'} ms · 新增错误 ${r.failures}`));
+        runtime.append(node("small","计数重置后重新建立基线；趋势图展示分桶上界或平均值，不是每条请求明细。连续三次超阈值触发告警。"));
+    }
     for(const id of ["events","samples"])$(id).setAttribute("aria-pressed",tab===id);
     records(item);draw();
 }

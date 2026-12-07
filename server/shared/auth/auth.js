@@ -1,3 +1,4 @@
+import { transactionalResponse } from '../storage/postgres.js';
 import express from 'express';
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -79,22 +80,22 @@ function publicAccount(account) {
   };
 }
 
-export function createAuthService({ directory, now = Date.now } = {}) {
+export function createAuthService({ directory, now = Date.now, store } = {}) {
   if (!directory) throw new Error('缺少协作账号存储目录');
   const root = resolve(directory);
   const accountsFile = join(root, 'accounts.json');
   const sessionsFile = join(root, 'sessions.json');
 
-  function readAccounts() {
-    const value = readJSON(accountsFile, {});
+  async function readAccounts() {
+    const value = store ? await store.read('accounts', {}) : readJSON(accountsFile, {});
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new AuthError('STORAGE_UNAVAILABLE', '账号数据格式异常，请联系管理员', 503);
     }
     return value;
   }
 
-  function readSessions() {
-    const value = readJSON(sessionsFile, {});
+  async function readSessions() {
+    const value = store ? await store.read('sessions', {}) : readJSON(sessionsFile, {});
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new AuthError('STORAGE_UNAVAILABLE', '会话数据格式异常，请联系管理员', 503);
     }
@@ -112,13 +113,13 @@ export function createAuthService({ directory, now = Date.now } = {}) {
     return changed;
   }
 
-  function saveSessions(sessions) {
+  async function saveSessions(sessions) {
     pruneSessions(sessions);
-    atomicWrite(sessionsFile, sessions);
+    if (store) await store.write('sessions', sessions); else atomicWrite(sessionsFile, sessions);
   }
 
-  function createSession(accountId) {
-    const sessions = readSessions();
+  async function createSession(accountId) {
+    const sessions = await readSessions();
     const token = randomBytes(32).toString('hex');
     const expiresAt = now() + SESSION_TTL_MS;
     sessions[digest(token)] = { accountId, createdAt: now(), expiresAt };
@@ -127,19 +128,19 @@ export function createAuthService({ directory, now = Date.now } = {}) {
       .filter(([, session]) => session.accountId === accountId)
       .sort((a, b) => b[1].createdAt - a[1].createdAt);
     for (const [key] of mine.slice(20)) delete sessions[key];
-    saveSessions(sessions);
+    await saveSessions(sessions);
     return { token, expiresAt };
   }
 
-  function findAccountByPhone(phone) {
-    return Object.values(readAccounts()).find(account => account.phone === phone) || null;
+  async function findAccountByPhone(phone) {
+    return Object.values(await readAccounts()).find(account => account.phone === phone) || null;
   }
 
-  function register({ phone, password, nickname } = {}) {
+  async function register({ phone, password, nickname } = {}) {
     if (!validPhone(phone)) throw new AuthError('VALIDATION', '手机号格式不正确', 400);
     if (!validPassword(password)) throw new AuthError('VALIDATION', `密码长度应为${PASSWORD_MIN}-${PASSWORD_MAX}位`, 400);
     const displayName = nickname === undefined || nickname === '' ? `用户${phone.slice(-4)}` : normalizeNickname(nickname);
-    const accounts = readAccounts();
+    const accounts = await readAccounts();
     if (Object.values(accounts).some(account => account.phone === phone)) {
       throw new AuthError('ACCOUNT_EXISTS', '该手机号已创建协作账号', 409);
     }
@@ -156,16 +157,16 @@ export function createAuthService({ directory, now = Date.now } = {}) {
       createdAt: new Date(now()).toISOString()
     };
     accounts[account.id] = account;
-    atomicWrite(accountsFile, accounts);
-    return { user: publicAccount(account), ...createSession(account.id) };
+    if (store) await store.write('accounts', accounts); else atomicWrite(accountsFile, accounts);
+    return { user: publicAccount(account), ...await createSession(account.id) };
   }
 
-  function login({ phone, password } = {}) {
+  async function login({ phone, password } = {}) {
     // 手机号不存在与密码错误返回同一个错误，避免把登录接口当成“手机号是否注册”的查询器。
     if (typeof phone !== 'string' || typeof password !== 'string') {
       throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
     }
-    const account = findAccountByPhone(phone);
+    const account = await findAccountByPhone(phone);
     if (!account) throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
     if (!validPassword(password)) throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
     let ok;
@@ -175,53 +176,53 @@ export function createAuthService({ directory, now = Date.now } = {}) {
       ok = false;
     }
     if (!ok) throw new AuthError('INVALID_CREDENTIALS', '手机号或密码错误', 401);
-    return { user: publicAccount(account), ...createSession(account.id) };
+    return { user: publicAccount(account), ...await createSession(account.id) };
   }
 
-  function authenticate(authorization) {
+  async function authenticate(authorization) {
     const token = bearerToken(authorization);
     if (!token) return null;
-    const sessions = readSessions();
+    const sessions = await readSessions();
     const key = digest(token);
     const session = sessions[key];
     if (!session || !Number.isFinite(session.expiresAt) || session.expiresAt <= now()) {
-      if (session) {
+      if (session && !store) {
         delete sessions[key];
-        atomicWrite(sessionsFile, sessions);
+        if (store) await store.write('sessions', sessions); else atomicWrite(sessionsFile, sessions);
       }
       return null;
     }
-    const account = readAccounts()[session.accountId];
+    const account = (await readAccounts())[session.accountId];
     if (!account) {
       delete sessions[key];
-      atomicWrite(sessionsFile, sessions);
+      if (store) await store.write('sessions', sessions); else atomicWrite(sessionsFile, sessions);
       return null;
     }
     return publicAccount(account);
   }
 
-  function logout(authorization) {
+  async function logout(authorization) {
     const token = bearerToken(authorization);
     if (!token) return;
-    const sessions = readSessions();
+    const sessions = await readSessions();
     const key = digest(token);
     if (sessions[key]) {
       delete sessions[key];
-      atomicWrite(sessionsFile, sessions);
+      if (store) await store.write('sessions', sessions); else atomicWrite(sessionsFile, sessions);
     }
   }
 
-  function updateProfile(accountId, patch = {}) {
-    const accounts = readAccounts();
+  async function updateProfile(accountId, patch = {}) {
+    const accounts = await readAccounts();
     const account = accounts[accountId];
     if (!account) throw new AuthError('AUTH_REQUIRED', '登录状态已失效，请重新登录', 401);
     if ('nickname' in patch) account.nickname = normalizeNickname(patch.nickname);
-    atomicWrite(accountsFile, accounts);
+    if (store) await store.write('accounts', accounts); else atomicWrite(accountsFile, accounts);
     return publicAccount(account);
   }
 
-  function accountById(accountId) {
-    const account = readAccounts()[accountId];
+  async function accountById(accountId) {
+    const account = (await readAccounts())[accountId];
     return account ? publicAccount(account) : null;
   }
 
@@ -245,8 +246,8 @@ function sendError(res, error) {
   return res.status(503).json({ code: 'SERVICE_UNAVAILABLE', error: '协作账号服务暂时不可用，请稍后重试' });
 }
 
-export function createAuthRouter({ directory, now = Date.now, loginLimit = 10, registerLimit = 20 } = {}) {
-  const service = createAuthService({ directory, now });
+export function createAuthRouter({ directory, now = Date.now, loginLimit = 10, registerLimit = 20, store } = {}) {
+  const service = createAuthService({ directory, now, store });
   const router = express.Router();
   const attempts = new Map();
   const registrations = new Map();
@@ -291,59 +292,50 @@ export function createAuthRouter({ directory, now = Date.now, loginLimit = 10, r
     registrations.set(key, { count: (active?.count || 0) + 1, until: active?.until ?? now() + 15 * 60 * 1000 });
   }
 
+  function route(handler) {
+    return async (req, res) => {
+      try { await transactionalResponse(store, 'auth', res, response => handler(req, response)); }
+      catch (error) { sendError(res, error); }
+    };
+  }
+
   router.get('/status', (_req, res) => res.json({ enabled: true, sessionTtlMs: SESSION_TTL_MS }));
 
-  router.post('/register', (req, res) => {
-    try {
-      checkRegisterLimit(req);
-      const result = service.register(req.body || {});
-      res.status(201).json(result);
-    } catch (error) {
-      sendError(res, error);
-    }
-  });
+  router.post('/register', route(async (req, res) => {
+    checkRegisterLimit(req);
+    const result = await service.register(req.body || {});
+    res.status(201).json(result);
+  }));
 
-  router.post('/login', (req, res) => {
+  router.post('/login', route(async (req, res) => {
     const { phone, password } = req.body || {};
     try {
       checkAttempt(req, phone);
-      const result = service.login({ phone, password });
+      const result = await service.login({ phone, password });
       attempts.delete(attemptKey(req, phone));
       res.json(result);
     } catch (error) {
       if (error instanceof AuthError && error.code === 'INVALID_CREDENTIALS') recordFailure(req, phone);
-      sendError(res, error);
+      throw error;
     }
-  });
+  }));
 
-  router.get('/me', (req, res) => {
-    try {
-      const user = service.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
-      if (!user) throw new AuthError('AUTH_REQUIRED', '登录状态已失效，请重新登录', 401);
-      res.json({ user });
-    } catch (error) {
-      sendError(res, error);
-    }
-  });
+  router.get('/me', route(async (req, res) => {
+    const user = await service.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
+    if (!user) throw new AuthError('AUTH_REQUIRED', '登录状态已失效，请重新登录', 401);
+    res.json({ user });
+  }));
 
-  router.patch('/me', (req, res) => {
-    try {
-      const user = service.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
-      if (!user) throw new AuthError('AUTH_REQUIRED', '登录状态已失效，请重新登录', 401);
-      res.json({ user: service.updateProfile(user.id, req.body || {}) });
-    } catch (error) {
-      sendError(res, error);
-    }
-  });
+  router.patch('/me', route(async (req, res) => {
+    const user = await service.authenticate(req.headers['x-travel-authorization'] ?? req.headers.authorization);
+    if (!user) throw new AuthError('AUTH_REQUIRED', '登录状态已失效，请重新登录', 401);
+    res.json({ user: await service.updateProfile(user.id, req.body || {}) });
+  }));
 
-  router.post('/logout', (req, res) => {
-    try {
-      service.logout(req.headers['x-travel-authorization'] ?? req.headers.authorization);
-      res.status(204).end();
-    } catch (error) {
-      sendError(res, error);
-    }
-  });
+  router.post('/logout', route(async (req, res) => {
+    await service.logout(req.headers['x-travel-authorization'] ?? req.headers.authorization);
+    res.status(204).end();
+  }));
 
   return router;
 }

@@ -34,6 +34,11 @@ class WatchTest(unittest.TestCase):
         self.assertEqual(report["items"][0]["state"],"等待采样")
 
     def test_probe_contracts(self):
+        from datetime import datetime, timezone, timedelta
+        current = {"ok": True, "checkedAt": datetime.now(timezone.utc).isoformat()}
+        self.assertTrue(watch.validate("business", 200, {}, json.dumps(current).encode()))
+        current["checkedAt"] = (datetime.now(timezone.utc) - timedelta(minutes=12)).isoformat()
+        self.assertFalse(watch.validate("business", 200, {}, json.dumps(current).encode()))
         self.assertTrue(watch.validate("entry",401,{"WWW-Authenticate":'Basic realm="site"'},b""))
         self.assertFalse(watch.validate("entry",200,{},b""))
         self.assertTrue(watch.validate("chat",200,{},b'{"roomId":"general","messages":[]}'))

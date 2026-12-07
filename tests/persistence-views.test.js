@@ -260,7 +260,7 @@ test('failed route and subscription saves retain drafts and do not display succe
 test('generated daily itinerary remains attached to the saved route after reload', async (t) => {
   const original = apiClient.request;
   t.after(() => { apiClient.request = original; });
-  apiClient.request = async () => ({ choices: [{ message: { content: JSON.stringify({ days: ['2030-12-31', '2031-01-01', '2031-01-02'].map(date => ({ date, activities: [{ time: '09:00', title: '模型推荐景点', description: '预约后参观' }] })) }) } }] });
+  apiClient.request = async () => ({ days: ['2030-12-31', '2031-01-01', '2031-01-02'].map(date => ({ date, activities: [{ time: '09:00', title: '模型推荐景点', description: '预约后参观' }] })) });
   let routes = await createViewState(Routes);
   routes.showItineraryModal.value = true;
   routes.itineraryPlan.value = { destination: '北京', startDate: '2030-12-31', endDate: '2031-01-02', budget: 1000, persons: 2, pace: 'normal', preferences: ['culture', 'nature'] };

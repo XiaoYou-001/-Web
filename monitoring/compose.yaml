@@ -5,6 +5,12 @@ services:
     build: .
     restart: unless-stopped
     mem_limit: 128m
+    environment:
+      SYNTHETIC_URL: ${SYNTHETIC_URL:-}
+      METRICS_API_URL: ${METRICS_API_URL:-}
+      METRICS_CHAT_URL: ${METRICS_CHAT_URL:-}
+      MONITOR_SECRET: ${MONITOR_SECRET:-}
+      CHAT_ADMIN_SECRET: ${CHAT_ADMIN_SECRET:-}
     ports:
       - "127.0.0.1:3001:3001"
     networks: [travel]

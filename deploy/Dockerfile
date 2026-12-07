@@ -38,7 +38,7 @@ FROM golang:1.26-alpine AS chat-build
 WORKDIR /app
 COPY go-chat-server/go.mod go-chat-server/go.sum ./
 RUN go mod download
-COPY go-chat-server/main.go ./
+COPY go-chat-server/*.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /chat .
 
 FROM alpine:3 AS chat

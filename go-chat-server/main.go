@@ -101,6 +101,8 @@ type Reference struct {
 }
 
 type Message struct {
+	Sequence    int64      `json:"sequence,omitempty"`
+	Durable     bool       `json:"durable,omitempty"`
 	ID          string     `json:"id"`
 	Type        string     `json:"type"`
 	RoomID      string     `json:"roomId"`
@@ -495,8 +497,11 @@ func clampHistoryLimit(raw string) int {
 }
 
 type historyResponse struct {
-	RoomID   string            `json:"roomId"`
-	Messages []json.RawMessage `json:"messages"`
+	NextCursor        int64             `json:"nextCursor,omitempty"`
+	HasMore           bool              `json:"hasMore"`
+	HistoryIncomplete bool              `json:"historyIncomplete,omitempty"`
+	RoomID            string            `json:"roomId"`
+	Messages          []json.RawMessage `json:"messages"`
 }
 
 // applyHistoryCORS 允许白名单内的页面直接读取历史接口；未通过来源校验时不写响应头。
@@ -525,7 +530,7 @@ func serveHistory(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "仅支持 GET"})
 		return
 	}
-	if !hub.history.enabled() {
+	if hub.durable == nil && !hub.history.enabled() {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "聊天记录存储未配置"})
 		return
 	}
@@ -564,6 +569,21 @@ func serveHistory(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "补收游标无效", http.StatusBadRequest)
 		return
 	}
+	if hub.durable != nil {
+		cursor, err := strconv.ParseInt(query.Get("cursor"), 10, 64)
+		if query.Get("cursor") != "" && (err != nil || cursor < 0) {
+			http.Error(w, "invalid cursor", 400)
+			return
+		}
+		result, err := hub.durable.page(roomID, afterID, cursor, clampHistoryLimit(query.Get("limit")))
+		if err != nil {
+			hub.historyFailures.Add(1)
+			writeJSON(w, 503, map[string]string{"error": "history unavailable"})
+			return
+		}
+		writeJSON(w, 200, result)
+		return
+	}
 	messages := hub.history.recentAfter(roomID, afterID, clampHistoryLimit(query.Get("limit")))
 	if messages == nil {
 		messages = []json.RawMessage{}
@@ -593,8 +613,9 @@ func (c *Client) close() {
 }
 
 type incomingMessage struct {
-	client  *Client
-	message Message
+	queuedAt time.Time
+	client   *Client
+	message  Message
 }
 
 // revokeRequest 由管理端请求，经事件循环关闭指定房间内某个账号的所有连接。
@@ -607,15 +628,23 @@ type revokeRequest struct {
 
 // 连接、房间在线状态和短期消息去重缓存都仅由事件循环修改。
 type Hub struct {
-	clients     map[*Client]bool
-	broadcast   chan incomingMessage
-	register    chan *Client
-	unregister  chan *Client
-	revoke      chan revokeRequest
-	done        chan struct{}
-	stopOne     sync.Once
-	recent      map[string]Message
-	recentOrder []string
+	durableAcks     atomic.Uint64
+	persistFailures atomic.Uint64
+	queueRejected   atomic.Uint64
+	historyFailures atomic.Uint64
+	ackMicros       atomic.Uint64
+	durable         *durableStore
+	persist         chan incomingMessage
+	persisted       chan persistedMessage
+	clients         map[*Client]bool
+	broadcast       chan incomingMessage
+	register        chan *Client
+	unregister      chan *Client
+	revoke          chan revokeRequest
+	done            chan struct{}
+	stopOne         sync.Once
+	recent          map[string]Message
+	recentOrder     []string
 	// authSecret 与 history 在启动（newHub）时从环境变量读取，之后只读。
 	authSecret  string
 	adminSecret string
@@ -675,6 +704,8 @@ func newHub() *Hub {
 	origins := parseAllowedOrigins(os.Getenv("CHAT_ALLOWED_ORIGINS"))
 	return &Hub{
 		clients:        make(map[*Client]bool),
+		persist:        make(chan incomingMessage, 256),
+		persisted:      make(chan persistedMessage, 256),
 		broadcast:      make(chan incomingMessage),
 		register:       make(chan *Client),
 		unregister:     make(chan *Client),
@@ -761,6 +792,19 @@ func (h *Hub) run() {
 			if request.result != nil {
 				request.result <- revoked
 			}
+		case result := <-h.persisted:
+			if result.err != nil {
+				h.persistFailures.Add(1)
+				h.sendMessage(result.incoming.client, Message{ID: result.incoming.message.ID, Type: "error", Content: "消息未确认保存，请稍后重试", RoomID: result.incoming.message.RoomID})
+			} else if result.duplicate {
+				h.durableAcks.Add(1)
+				h.ackMicros.Add(uint64(time.Since(result.incoming.queuedAt).Microseconds()))
+				h.sendMessage(result.incoming.client, result.message)
+			} else {
+				h.durableAcks.Add(1)
+				h.ackMicros.Add(uint64(time.Since(result.incoming.queuedAt).Microseconds()))
+				h.broadcastMessage(result.message)
+			}
 		case incoming := <-h.broadcast:
 			if !h.clients[incoming.client] {
 				continue
@@ -775,6 +819,17 @@ func (h *Hub) run() {
 					continue
 				}
 				h.broadcastMessage(msg)
+				continue
+			}
+			if h.durable != nil {
+				incoming.message = msg
+				incoming.queuedAt = time.Now()
+				select {
+				case h.persist <- incoming:
+				default:
+					h.sendMessage(incoming.client, Message{ID: msg.ID, Type: "error", RoomID: msg.RoomID, Content: "消息队列繁忙，请稍后重试"})
+					h.queueRejected.Add(1)
+				}
 				continue
 			}
 			key := msg.RoomID + "\x00" + msg.UserID + "\x00" + msg.ID
@@ -1071,6 +1126,25 @@ func main() {
 		log.Println("聊天鉴权已启用（令牌模式）")
 	}
 	hub := newHub()
+	if dsn := os.Getenv("DATABASE_URL"); dsn != "" {
+		var err error
+		hub.durable, err = openDurable(dsn)
+		if err != nil {
+			log.Fatal("chat database initialization failed")
+		}
+		defer hub.durable.db.Close()
+		if len(os.Args) > 1 && os.Args[1] == "--import-history" {
+			count, err := hub.durable.importHistory(os.Getenv("CHAT_HISTORY_DIR"))
+			if err != nil {
+				log.Fatal("history migration failed; inspect source files and retry")
+			}
+			log.Printf("Imported %d messages", count)
+			return
+		}
+		for i := 0; i < 4; i++ {
+			go hub.persistLoop()
+		}
+	}
 	if hub.history.enabled() {
 		log.Printf("聊天记录存储目录: %s", hub.history.dir)
 	}
@@ -1089,12 +1163,24 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) { serveWs(hub, w, r) })
 	mux.HandleFunc("/history", func(w http.ResponseWriter, r *http.Request) { serveHistory(hub, w, r) })
+	mux.HandleFunc("/internal/metrics", func(w http.ResponseWriter, r *http.Request) {
+		if !validAuthSecret(hub.adminSecret) || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Chat-Admin-Secret")), []byte(hub.adminSecret)) != 1 {
+			unauthorized(w)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		writeJSON(w, 200, map[string]uint64{"durable_acks_total": hub.durableAcks.Load(), "persistence_failures_total": hub.persistFailures.Load(), "queue_rejected_total": hub.queueRejected.Load(), "history_failures_total": hub.historyFailures.Load(), "ack_duration_us_total": hub.ackMicros.Load()})
+	})
 	mux.HandleFunc("/internal/revoke", func(w http.ResponseWriter, r *http.Request) { serveRevoke(hub, w, r) })
 	if validAuthSecret(hub.adminSecret) {
 		log.Println("聊天撤销接口已启用（/internal/revoke）")
 	} else {
 		log.Println("聊天撤销接口未启用（CHAT_ADMIN_SECRET 未配置或少于 16 字节）")
 	}
-	log.Println("WebSocket 聊天服务器已启动，监听 :8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	address := os.Getenv("CHAT_LISTEN_ADDR")
+	if address == "" {
+		address = ":8080"
+	}
+	log.Printf("WebSocket 聊天服务器已启动，监听 %s", address)
+	log.Fatal(http.ListenAndServe(address, mux))
 }

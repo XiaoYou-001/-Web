@@ -252,7 +252,7 @@
                       <span class="status-dot failed"></span>未确认送达
                       <button @click="retryMessage(msg)" :disabled="!connected" class="retry-btn">重发</button>
                     </template>
-                    <span v-else class="status-dot sent"></span>
+                    <span v-else><span class="status-dot sent"></span>{{ msg.durable ? '服务器已保存' : '服务器已接收' }}</span>
                   </div>
                   <!-- B10 表情回应 -->
                   <div v-if="reactionGroup(msg).length" class="reaction-row">

@@ -3,6 +3,8 @@ import fetch from 'node-fetch';
 import { readSSE } from '../../shared/stream/sse.js';
 import { createRateLimiter } from '../../shared/rateLimit/rateLimiter.js';
 import { analyzeAndStructureResponse } from './structure.js';
+import { itineraryHandler } from './itinerary.js';
+import { optimizeRoute } from '../../../src/utils/routeOptimization.js';
 
 /**
  * AI 客服聊天域的 HTTP 路由。
@@ -13,14 +15,28 @@ import { analyzeAndStructureResponse } from './structure.js';
  * @param {{ config: object, fetchImpl?: typeof fetch }} options
  * @returns {import('express').Router}
  */
-export function createAiRouter({ config, fetchImpl = fetch }) {
+export function createAiRouter({ config, fetchImpl = fetch, metrics }) {
   const router = express.Router();
+  router.post('/optimize-day', createRateLimiter({ limit: 30, windowMs: 60000, message: '规划计算过于频繁，请稍后重试' }), (req, res) => {
+    try {
+      if (!Array.isArray(req.body?.activities)) return res.status(400).json({ code: 'VALIDATION', error: '缺少活动' });
+      const result = optimizeRoute(req.body.activities, req.body.matrix);
+      res.json({ ...result, feasible: Boolean(result.proposal), basis: 'caller-supplied-travel-estimates' });
+    } catch { res.status(400).json({ code: 'VALIDATION', error: '需要2至20项未完成活动及完整的整数分钟交通矩阵' }); }
+  });
   // 每次上游调用都消耗真实配额与额度，不能让浏览器无限刷；按来源 IP 做固定窗口计数。
   const rateLimit = createRateLimiter({
     limit: config.aiRateLimit,
     windowMs: 60 * 1000,
     message: '当前请求过多，请稍后重试。'
   });
+  router.post('/itinerary', rateLimit, itineraryHandler({ config, fetchImpl, metrics: values => {
+    metrics?.observe('ai_calls_total', values.calls);
+    metrics?.observe('ai_tokens_total', values.tokens);
+    if (!values.usageKnown) metrics?.observe('ai_unknown_usage_total');
+    metrics?.observe('ai_generation_ms_total', values.durationMs);
+    if (values.failed) metrics?.observe('ai_validation_failures_total');
+  } }));
 
   /**
    * 转发 AI 请求，统一返回 JSON 和结构化信息。

@@ -47,3 +47,53 @@ jobs:
           cache-dependency-path: go-chat-server/go.sum
       - run: go vet ./...
       - run: go test ./...
+      - run: go test -race ./...
+
+  reliability:
+    name: PostgreSQL concurrency, durable chat and browser acceptance
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: travel
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: travel_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U travel -d travel_test" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://travel:ci-only-password@127.0.0.1:5432/travel_test?sslmode=disable
+      TEST_DATABASE_URL: postgres://travel:ci-only-password@127.0.0.1:5432/travel_test?sslmode=disable
+      CHAT_AUTH_SECRET: ci-chat-secret-only-0123456789
+      CHAT_ADMIN_SECRET: ci-admin-secret-only-0123456789
+      CHAT_BINARY: ${{ github.workspace }}/logs/reliability/chat-server
+      VITE_AMAP_KEY: controlled-browser-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go-chat-server/go.mod
+      - run: npm ci
+      - run: mkdir -p logs/reliability && cd go-chat-server && go build -o ../logs/reliability/chat-server . && go test -race ./...
+      - run: npm run test:integration
+      - run: npm run test:reliability && npm run evaluate:itinerary
+      - run: python -m unittest discover -s monitoring -p 'test_*.py'
+      - run: npm run build
+      - name: Start isolated services
+        run: |
+          node server.js > logs/reliability/api.log 2>&1 &
+          "$CHAT_BINARY" > logs/reliability/chat.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 > logs/reliability/vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && curl -fsS http://127.0.0.1:3001/api/health && break; sleep 1; done
+      - run: npm run test:e2e -- --only=s7,s8,s9,s10,s14,s18,s19
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reliability-evidence
+          path: logs/reliability

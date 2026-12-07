@@ -607,6 +607,9 @@ class="attraction-item"
 
     <!-- 生成的行程展示 -->
     <div v-if="generatedItinerary" class="generated-itinerary">
+      <p role="status">AI 生成的时间、交通和费用均为估算，请核实营业与预约信息。
+        <span v-if="generatedItinerary.validation?.unknown?.length">还有 {{ generatedItinerary.validation.unknown.length }} 项信息待确认；当前检查不能证明行程可执行。</span>
+      </p>
       <h3>推荐行程方案</h3>
       <p>由AI生成；费用和交通时间为估算，出行前请核实开放时间及预约要求。</p>
       <div class="itinerary-summary">
@@ -721,8 +724,8 @@ const routeFilter = ref('all') // all | favorite | inProgress | completed
 const filterTabs = ref([
   { key: 'all', label: '全部', icon: 'layer-group' },
   { key: 'favorite', label: '我的收藏', icon: 'heart' },
-  { key: 'planning', label: '规划中', icon: 'pen' },
-  { key: 'inProgress', label: '待出发 / 旅行中', icon: 'pen' },
+  { key: 'planning', label: '规划中', icon: 'pen-to-square' },
+  { key: 'inProgress', label: '待出发 / 旅行中', icon: 'pen-to-square' },
   { key: 'completed', label: '已结束', icon: 'circle-check' },
   { key: 'cancelled', label: '已取消', icon: 'circle-check' }
 ])

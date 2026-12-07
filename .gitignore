@@ -36,3 +36,5 @@ dist-ssr
 
 # 本机 UI 核验产物（截图、临时 Chrome profile、dump 日志），不进仓库
 .local-evidence/
+
+__pycache__/

@@ -8,6 +8,7 @@ import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './server/app.js';
 import { readServerConfig } from './server/shared/config/serverConfig.js';
+import { createPostgresStore } from './server/shared/storage/postgres.js';
 
 try {
   loadEnvFile(fileURLToPath(new URL('./.env', import.meta.url)));
@@ -16,7 +17,9 @@ try {
 }
 
 const config = readServerConfig();
-const app = createApp({ config });
+const store = process.env.DATABASE_URL ? createPostgresStore(process.env.DATABASE_URL) : undefined;
+if (store) await store.initialize();
+const app = createApp({ config, store });
 
 const server = app.listen(config.port, () => {
   const port = server.address().port;

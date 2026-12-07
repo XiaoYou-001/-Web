@@ -270,6 +270,9 @@ export class ChatService {
     url.searchParams.set('limit', String(limit))
     if (afterId) url.searchParams.set('afterId', afterId)
     if (token) url.searchParams.set('token', token)
+    const messages = []
+    let previousCursor = null
+    for (let page = 0; page < 100; page++) {
     const response = await this.fetchImpl(url.href, { headers: { Accept: 'application/json' } })
     if (!response?.ok) {
       const error = new Error(`聊天记录读取失败（${response?.status ?? '网络错误'}）`)
@@ -278,7 +281,22 @@ export class ChatService {
     }
     const payload = await response.json()
     if (!payload || !Array.isArray(payload.messages)) throw new Error('聊天记录格式不正确')
-    return payload.messages.filter(message => message && message.roomId === roomId)
+    if (payload.historyIncomplete) {
+      const error = new Error('聊天历史游标已失效，记录可能不完整；保留需要的消息后，可清除本机记录并重新进入聊天室')
+      error.code = 'HISTORY_INCOMPLETE'
+      throw error
+    }
+    messages.push(...payload.messages.filter(message => message && message.roomId === roomId))
+    if (!payload.hasMore) {
+      Object.defineProperty(messages, 'complete', { value: Number.isSafeInteger(payload.nextCursor) })
+      return messages
+    }
+    if (!Number.isSafeInteger(payload.nextCursor) || payload.nextCursor <= 0 || payload.nextCursor === previousCursor) throw new Error('聊天历史游标未推进')
+    previousCursor = payload.nextCursor
+    url.searchParams.delete('afterId')
+    url.searchParams.set('cursor', String(payload.nextCursor))
+    }
+    throw new Error('待补收历史过多，请稍后重新进入聊天室')
   }
 
   subscribe(handlers, handler) { handlers.add(handler); return () => handlers.delete(handler) }
