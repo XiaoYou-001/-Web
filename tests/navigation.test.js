@@ -18,9 +18,9 @@ test('navigation restores history scroll and preserves in-page filters', () => {
   assert.equal(scrollBehavior({ path: '/hotels' }, { path: '/routes' }, saved), saved);
   assert.equal(scrollBehavior({ path: '/hotels', query: { page: 2 } }, { path: '/hotels' }), false);
   assert.deepEqual(scrollBehavior({ path: '/hotels' }, { path: '/routes' }), { left: 0, top: 0 });
-  assert.equal(pageTitle('hotels'), '住宿方案 · 智绘旅游');
-  assert.equal(pageTitle('timel'), '时序信笺 · 智绘旅游');
-  assert.equal(pageTitle('not-found'), '页面未找到 · 智绘旅游');
+  assert.equal(pageTitle('hotels'), '住宿方案 · 第零经线（Meridion Zero）');
+  assert.equal(pageTitle('timel'), '时序信笺 · 第零经线（Meridion Zero）');
+  assert.equal(pageTitle('not-found'), '页面未找到 · 第零经线（Meridion Zero）');
 });
 
 test('home navigation cards use native buttons for Enter and Space activation', async () => {

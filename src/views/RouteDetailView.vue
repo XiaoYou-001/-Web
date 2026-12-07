@@ -687,7 +687,7 @@ export default {
       // 底部
       ctx.fillStyle = 'rgba(255,255,255,0.7)'
       ctx.font = '24px "PingFang SC","Microsoft YaHei",sans-serif'
-      ctx.fillText('智绘旅游 · 我的旅行', P, H - 44)
+      ctx.fillText('第零经线（Meridion Zero） · 我的旅行', P, H - 44)
 
       const url = canvas.toDataURL('image/png')
       downloadDataUrl(url, `${(r.title || '旅行')}分享卡.png`)

@@ -24,7 +24,7 @@ INTERVAL = 60
 PROBES = {
     "entry": ("网站入口", "/", "HTTPS 返回登录挑战", "访客可能无法安全打开网站", "检查 Caddy、证书和入口鉴权"),
     "api": ("后端 API", "/api/health", "Node 返回健康状态", "行程后端可能不可用", "检查 Node 容器和健康接口"),
-    "home": ("网页首页", "/", "登录后可读取智绘旅游首页", "用户可能无法打开首页", "检查 Caddy 凭据、静态构建产物和首页路由"),
+    "home": ("网页首页", "/", "登录后可读取第零经线（Meridion Zero）首页", "用户可能无法打开首页", "检查 Caddy 凭据、静态构建产物和首页路由"),
     "chat": ("公共聊天", "/history?roomId=general&limit=1", "公共房间返回消息列表", "用户可能无法读取聊天历史", "检查 Go 服务日志及历史接口"),
     "models": ("AI 模型目录", "/api/ai/models", "模型列表至少包含一个模型", "客户端可能无法加载模型目录", "检查 Node 模型配置和 API 路由"),
 }
@@ -46,7 +46,7 @@ def validate(key, status, headers, body):
     if status != 200:
         return False
     if key == "home":
-        return "<title>智绘旅游</title>".encode() in body
+        return "<title>第零经线（Meridion Zero）</title>".encode() in body
     data = json.loads(body)
     if not isinstance(data, dict):
         return False
@@ -162,7 +162,7 @@ def flush_mail(db, cfg, now):
             break
         name, _, scope, impact, action = PROBES[event["key"]]
         down = event["state"] == "故障"
-        subject = f"智绘旅游 · {name}{'异常' if down else '已恢复'}"
+        subject = f"第零经线（Meridion Zero） · {name}{'异常' if down else '已恢复'}"
         when = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(event["at"]))
         body = "\n".join([subject, impact if down else scope, "排查入口：" + action, "事件时间：" + when])
         try:

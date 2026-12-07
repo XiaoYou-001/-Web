@@ -1,4 +1,4 @@
-// 智绘旅游 · 酒店目录（模拟数据）
+// 第零经线（Meridion Zero） · 酒店目录（模拟数据）
 // HotelsView 与 ProfileView（我的酒店收藏）共用此目录，保证两端数据一致。
 export const hotelCatalog = [
   {

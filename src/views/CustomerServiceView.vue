@@ -1027,7 +1027,7 @@ export default {
     const exportChat = () => {
       const lines = [];
       const agentName = currentAgent.value === 'human' ? '小杜(人工)' : `小杜(AI)`;
-      lines.push('智绘旅游 · 客服对话记录');
+      lines.push('第零经线（Meridion Zero） · 客服对话记录');
       lines.push('时间：' + new Date().toLocaleString('zh-CN'));
       lines.push('客服：' + agentName);
       lines.push('----------------------------');

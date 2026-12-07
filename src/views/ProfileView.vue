@@ -579,12 +579,12 @@
         </div>
         <div class="modal-body">
           <div class="about-content">
-            <h4>智绘旅游</h4>
+            <h4>第零经线（Meridion Zero）</h4>
             <p>版本：1.0.0</p>
-            <p>智绘旅游是一款专业的旅游服务平台，致力于为用户提供便捷、智能的旅游规划和预订服务。</p>
+            <p>第零经线（Meridion Zero）是一款专业的旅游服务平台，致力于为用户提供便捷、智能的旅游规划和预订服务。</p>
             <p>我们提供景点推荐、线路规划、酒店预订、交通购票等全方位的旅游服务。</p>
             <p class="contact">联系我们：service@zhihuilv.com</p>
-            <p class="copyright">© 2024 智绘旅游. All rights reserved.</p>
+            <p class="copyright">© 2024 第零经线（Meridion Zero）. All rights reserved.</p>
           </div>
         </div>
         <div class="modal-footer">

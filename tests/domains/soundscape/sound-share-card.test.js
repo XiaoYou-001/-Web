@@ -263,5 +263,5 @@ test('drawShareCard 对六站满载同样不会漏画站点', () => {
 })
 
 test('CARD_BRAND 标明产品来源', () => {
-  assert.ok(CARD_BRAND.includes('智绘旅游'))
+  assert.ok(CARD_BRAND.includes('第零经线（Meridion Zero）'))
 })

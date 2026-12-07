@@ -17,7 +17,7 @@ export const CARD_WIDTH = 900
 export const CARD_HEIGHT = 1200
 // 画布高度取内容实际高度与该下限的较大值：站点少时不至于下半截空着。
 export const CARD_MIN_HEIGHT = 560
-export const CARD_BRAND = '智绘旅游 · 城市声景'
+export const CARD_BRAND = '第零经线（Meridion Zero） · 城市声景'
 
 // 与 src/style.css 的品牌令牌保持一致，避免分享卡和页面看起来像两个产品。
 const COLORS = {

@@ -1,4 +1,4 @@
-# 智绘旅游
+# 第零经线（Meridion Zero）
 
 Vue 3 + Vite 旅游应用，包含线路规划、景点与酒店浏览、票务演示、AI 客服和 Go WebSocket 聊天服务。
 

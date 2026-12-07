@@ -3,7 +3,7 @@
     <div class="header-inner">
       <router-link to="/" class="brand">
         <span class="brand-logo" aria-hidden="true">◈</span>
-        <span class="brand-name">智绘旅游</span>
+        <span class="brand-name">第零经线（Meridion Zero）</span>
       </router-link>
 
       <nav class="main-nav" aria-label="主导航">
@@ -292,7 +292,7 @@ export default {
   }
   .header-actions { margin-left: auto; align-self: center; }
   .header-inner { padding: 0 12px; }
-  /* 375px 下保留品牌名：◈ 智绘旅游 是页头唯一可辨识的品牌锚点 */
+  /* 375px 下保留品牌名：◈ 第零经线（Meridion Zero） 是页头唯一可辨识的品牌锚点 */
   .brand-name { display: inline; font-size: 15px; }
   .brand-logo { font-size: 14px; }
   .brand { gap: 5px; }

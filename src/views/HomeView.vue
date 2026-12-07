@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <header class="topbar">
-      <strong class="brand"><span class="brand-mark" aria-hidden="true">◈</span> 智绘旅游</strong>
+      <strong class="brand"><span class="brand-mark" aria-hidden="true">◈</span> 第零经线（Meridion Zero）</strong>
       <div class="actions">
         <template v-if="isAuthenticated">
           <router-link v-if="travel.resumeRoute" class="link resume-trip" :title="travel.resumeRoute.title" :to="{ name: 'route-detail', params: { id: travel.resumeRoute.id } }">继续规划</router-link>
@@ -46,7 +46,7 @@
         </div>
       </section>
       <TravelTools />
-      <footer>© 2026 智绘旅游</footer>
+      <footer>© 2026 第零经线（Meridion Zero）</footer>
     </div>
   </div>
 </template>

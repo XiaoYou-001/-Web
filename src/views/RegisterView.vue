@@ -2,7 +2,7 @@
   <div class="register-container">
     <div class="register-brand">
       <div class="brand-logo" aria-hidden="true">◈</div>
-      <h1>智绘旅游</h1>
+      <h1>第零经线（Meridion Zero）</h1>
       <p class="brand-slogan">加入我们，智行未来</p>
     </div>
     <div class="card">

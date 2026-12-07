@@ -15,7 +15,7 @@ export function scrollBehavior(to, from, savedPosition) {
 }
 
 export function pageTitle(name) {
-  return `${pageTitles[name] || '旅行计划'} · 智绘旅游`
+  return `${pageTitles[name] || '旅行计划'} · 第零经线（Meridion Zero）`
 }
 
 // Only accept local destinations; never return to an authentication form.

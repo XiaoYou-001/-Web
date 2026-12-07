@@ -422,5 +422,5 @@ test('routes view exposes plan comparison entry and page title', async () => {
   const state = await createViewState(RoutesView, [createPinia(), routerPlugin]);
   state.planCompare('route-42');
   assert.deepEqual(pushed[0], { name: 'plan-compare', query: { base: 'route-42' } });
-  assert.equal(pageTitle('plan-compare'), '方案对比 · 智绘旅游');
+  assert.equal(pageTitle('plan-compare'), '方案对比 · 第零经线（Meridion Zero）');
 });

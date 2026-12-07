@@ -1,4 +1,4 @@
-# 智绘旅游服务观测台
+# 第零经线（Meridion Zero）服务观测台
 
 面向旅行网站的独立监控服务。Python 标准库完成 HTTP 探测、定时任务、SQLite 持久化、SMTP 发信和管理接口，浏览器页面使用原生 JavaScript。服务独立构建和部署，无需安装 Uptime Kuma。
 
