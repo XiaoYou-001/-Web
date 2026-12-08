@@ -201,7 +201,8 @@
           </div>
         </transition>
 
-        <div class="chat-messages" ref="chatContainer">
+        <!-- 客服会话按 ARIA log 语义播报：排队/正在输入等动态只播报结束后的完整答复 -->
+        <div class="chat-messages" ref="chatContainer" role="log" :aria-live="isTyping ? 'off' : 'polite'" aria-relevant="additions" aria-label="客服会话">
           <!-- 欢迎横幅 -->
           <div v-if="messages.length === 0" class="welcome-hero">
             <div class="welcome-glow"></div>
@@ -1380,7 +1381,7 @@ button.option-link { font:inherit; text-align:left; }
 .message-time { font-size: 11px; color: #53655e; padding: 0 4px; white-space: nowrap; }
 
 /* 欢迎横幅 */
-.welcome-hero { flex-shrink: 0; position: relative; align-self: stretch; text-align: center; padding: 26px 20px; border-radius: 20px; background: linear-gradient(160deg, #f5f7ff 0%, #f1efe6 60%, #f8f5ff 100%); border: 1px solid #e8eaff; overflow: hidden; max-width: 100%; }
+.welcome-hero { flex-shrink: 0; position: relative; align-self: stretch; text-align: center; padding: 26px 20px; border-radius: var(--radius-lg); background: var(--paper-sunken); border: 1px solid var(--border); overflow: hidden; max-width: 100%; }
 .welcome-glow { position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(25, 56, 44, 0.18) 0%, transparent 70%); }
 .welcome-bot { position: relative; width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden; background: var(--paper-sunken); border: 3px solid var(--border-strong); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(25, 56, 44, 0.18); animation: welcomeFloat 3s ease-in-out infinite; }
 .welcome-emoji { font-size: 34px; }
@@ -1512,7 +1513,7 @@ button.option-link { font:inherit; text-align:left; }
 .faq-question:hover { background: #f8f7f2; color: #245b49; }
 .faq-question .svg-inline--fa { transition: transform 0.3s; color: #53655e; flex-shrink: 0; }
 .faq-question .rotated { transform: rotate(180deg); }
-.faq-answer { padding: 0 16px 12px; color: #7d8b85; font-size: 12px; line-height: 1.6; animation: fadeIn 0.3s ease; }
+.faq-answer { padding: 0 16px 12px; color: var(--text-muted); font-size: 12px; line-height: 1.6; animation: fadeIn 0.3s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .faq-buttons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .faq-buttons button { padding: 4px 12px; background: var(--paper-sunken); color: var(--primary); border: 1px solid var(--border); border-radius: 14px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.3s ease; }
@@ -1528,8 +1529,8 @@ button.option-link { font:inherit; text-align:left; }
 .modal-header { padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1efe6; background: linear-gradient(135deg, #fffef9 0%, #f8fafc 100%); }
 .modal-header h2 { font-size: 19px; font-weight: 700; color: #1d322d; margin: 0; display: flex; align-items: center; gap: 10px; }
 .modal-header h2 .svg-inline--fa { color: #204b3e; }
-.close-btn { background: var(--paper-sunken); border: 1px solid #e2e8f0; border-radius: 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; color: #53655e; transition: all 0.3s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
-.close-btn:hover { background: linear-gradient(135deg, #fee2e2 0%, #e6c7c0 100%); color: #a32d2d; transform: rotate(90deg); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2); }
+.close-btn { background: var(--paper-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; color: var(--text-secondary); transition: all 0.3s ease; box-shadow: none; }
+.close-btn:hover { background: var(--paper); border-color: var(--danger); color: var(--danger); }
 .order-list { max-height: 500px; overflow-y: auto; padding: 8px 0; }
 .order-list::-webkit-scrollbar, .contact-options-list::-webkit-scrollbar { width: 6px; }
 .order-list::-webkit-scrollbar-track, .contact-options-list::-webkit-scrollbar-track { background: #f1efe6; }
@@ -1543,7 +1544,7 @@ button.option-link { font:inherit; text-align:left; }
 .contact-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--paper-sunken); color: #4f63d8; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
 .contact-option-body h4 { margin: 0 0 4px; font-size: 15px; color: #1d322d; }
 .contact-option-body p { margin: 0 0 4px; font-size: 14px; color: #374151; }
-.contact-option-body small { color: #7d8b85; font-size: 12px; }
+.contact-option-body small { color: var(--text-muted); font-size: 12px; }
 .contact-arrow { color: #cbd5e1; font-size: 13px; transition: transform 0.3s ease, color 0.3s ease; flex-shrink: 0; }
 .contact-option-item:hover .contact-arrow { color: #204b3e; transform: translateX(3px); }
 .order-status { padding: 6px 14px; border-radius: 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06); flex-shrink: 0; }

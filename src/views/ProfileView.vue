@@ -352,7 +352,7 @@
 
     <!-- Modals -->
     <!-- Nickname Edit Modal -->
-    <div v-if="showNicknameModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="修改昵称" @keydown.esc.stop.prevent="showNicknameModal = false" @click="showNicknameModal = false">
+    <div v-if="showNicknameModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="修改昵称" @keydown.esc.stop.prevent="showNicknameModal = false" @click.self="showNicknameModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>修改昵称</h3>
@@ -377,7 +377,7 @@
     </div>
 
     <!-- Phone Bind Modal -->
-    <div v-if="showPhoneModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="绑定手机号" @keydown.esc.stop.prevent="showPhoneModal = false" @click="showPhoneModal = false">
+    <div v-if="showPhoneModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="绑定手机号" @keydown.esc.stop.prevent="showPhoneModal = false" @click.self="showPhoneModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>绑定手机号</h3>
@@ -416,7 +416,7 @@
     </div>
 
     <!-- Password Change Modal -->
-    <div v-if="showPasswordModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="修改密码" @keydown.esc.stop.prevent="showPasswordModal = false" @click="showPasswordModal = false">
+    <div v-if="showPasswordModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="修改密码" @keydown.esc.stop.prevent="showPasswordModal = false" @click.self="showPasswordModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>修改密码</h3>
@@ -454,7 +454,7 @@
     </div>
 
     <!-- Order Detail Modal -->
-    <div v-if="showOrderDetailModal && selectedOrder" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="订单详情" @keydown.esc.stop.prevent="showOrderDetailModal = false" @click="showOrderDetailModal = false">
+    <div v-if="showOrderDetailModal && selectedOrder" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="订单详情" @keydown.esc.stop.prevent="showOrderDetailModal = false" @click.self="showOrderDetailModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>订单详情</h3>
@@ -529,7 +529,7 @@
     </div>
 
     <!-- Order Review Modal -->
-    <div v-if="showReviewModal && selectedOrder" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="评价订单" @keydown.esc.stop.prevent="closeReviewModal" @click="closeReviewModal">
+    <div v-if="showReviewModal && selectedOrder" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="评价订单" @keydown.esc.stop.prevent="closeReviewModal" @click.self="closeReviewModal">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>评价订单</h3>
@@ -569,7 +569,7 @@
     </div>
 
     <!-- About Modal -->
-    <div v-if="showAboutModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="关于本项目" @keydown.esc.stop.prevent="showAboutModal = false" @click="showAboutModal = false">
+    <div v-if="showAboutModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="关于本项目" @keydown.esc.stop.prevent="showAboutModal = false" @click.self="showAboutModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>关于我们</h3>
@@ -594,7 +594,7 @@
     </div>
 
     <!-- Privacy Policy Modal -->
-    <div v-if="showPrivacyModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="本地演示数据说明" @keydown.esc.stop.prevent="showPrivacyModal = false" @click="showPrivacyModal = false">
+    <div v-if="showPrivacyModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="本地演示数据说明" @keydown.esc.stop.prevent="showPrivacyModal = false" @click.self="showPrivacyModal = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3>本地演示数据说明</h3>
@@ -1343,7 +1343,7 @@ export default {
 
 .cancel-btn {
   background: #e2ded0;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .cancel-btn:hover {
@@ -1354,7 +1354,7 @@ export default {
   display: flex;
   justify-content: center;
   gap: 20px;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -1457,7 +1457,7 @@ export default {
 }
 
 .empty-state h3 {
-  color: #7d8b85;
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 
@@ -1601,7 +1601,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -1623,7 +1623,7 @@ export default {
 
 .price-label {
   display: block;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 0.85rem;
   margin-bottom: 5px;
 }
@@ -1723,7 +1723,7 @@ export default {
 }
 
 .page-info {
-  color: #7d8b85;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -1756,10 +1756,10 @@ export default {
 
 .btn-home:hover,
 .btn-settings:hover {
-  background: #245b49;
-  color: white;
+  background: var(--primary);
+  color: var(--text-on-primary);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(25, 56, 44, 0.3);
 }
 
 /* Settings Dropdown */
@@ -1894,10 +1894,19 @@ export default {
   background: transparent;
   border: none;
   font-size: 1.5rem;
-  color: #53655e;
+  color: var(--text-secondary);
   cursor: pointer;
+  /* 弹窗关闭按钮补足 44px 触控目标，使用负外边距保持视觉位置不变 */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
   transition: color 0.3s ease;
 }
+.close-modal:hover { color: var(--text-main); background: var(--paper-sunken); }
 
 .close-modal:hover {
   color: #1d322d;
@@ -1972,7 +1981,7 @@ export default {
 
 .btn-secondary {
   background: #e2ded0;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .btn-secondary:hover {
@@ -1980,13 +1989,13 @@ export default {
 }
 
 .modal-footer .btn-primary {
-  background: linear-gradient(135deg, #245b49 0%, #19382c 100%);
-  color: white;
+  background: var(--primary);
+  color: var(--text-on-primary);
 }
 
 .modal-footer .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 5px 15px rgba(25, 56, 44, 0.32);
 }
 
 /* Order Detail / Review Styles */
@@ -2121,8 +2130,9 @@ export default {
   margin-top: 6px;
 }
 
+/* 错误提示改用全局共享的 .field-error 规则，本地旧类保留为别名以免漏网（E4） */
 .error-message {
-  color: #a32d2d;
+  color: var(--danger);
   font-size: 0.9rem;
   margin-top: 8px;
 }
@@ -2201,8 +2211,8 @@ export default {
 
 .btn-dismiss-alert {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -2231,7 +2241,7 @@ export default {
 }
 
 .about-content p {
-  color: #7d8b85;
+  color: var(--text-muted);
   line-height: 1.8;
   margin-bottom: 10px;
 }
@@ -2260,7 +2270,7 @@ export default {
 }
 
 .privacy-content p {
-  color: #7d8b85;
+  color: var(--text-muted);
   line-height: 1.6;
   margin-bottom: 10px;
 }
@@ -2312,7 +2322,7 @@ export default {
 
 .btn-find-hotel:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 20px rgba(25, 56, 44, 0.32);
 }
 
 .fav-hotel-list {
@@ -2441,7 +2451,7 @@ export default {
 
 .btn-book:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 16px rgba(25, 56, 44, 0.32);
 }
 
 .btn-unfav {

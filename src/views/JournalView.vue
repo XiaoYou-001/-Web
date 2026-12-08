@@ -104,7 +104,7 @@
       </template>
     </section>
 
-    <div v-if="editing" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="编辑手账" @keydown.esc.stop.prevent="closeEditor" @click="closeEditor">
+    <div v-if="editing" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="编辑手账" @keydown.esc.stop.prevent="closeEditor" @click.self="closeEditor">
       <form class="modal" @submit.prevent="saveEntry" @click.stop>
         <header>
           <h2>{{ form.id ? '编辑手账' : '写一篇手账' }}</h2>
@@ -495,7 +495,8 @@ select, input, textarea { padding: 8px 10px; border: 1px solid var(--border-stro
 .modal { background: #fffef9; border-radius: 14px; width: min(760px, 100%); max-height: 90vh; overflow: auto; padding: 18px; display: grid; gap: 12px; }
 .modal header { display: flex; justify-content: space-between; align-items: center; }
 .modal h2 { margin: 0; font-size: 20px; }
-.close { background: none; border: none; font-size: 26px; line-height: 1; cursor: pointer; }
+.close { background: none; border: none; font-size: 26px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; margin: -10px -10px -10px 0; border-radius: var(--radius-sm); color: var(--text-secondary); }
+.close:hover { color: var(--text-main); background: var(--paper-sunken); }
 .modal label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .row label { flex: 1; min-width: 150px; }

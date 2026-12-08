@@ -545,7 +545,7 @@ onBeforeUnmount(() => {
 
 .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .stop { padding: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); transition: border-color .3s, box-shadow .3s; }
-.stop.current { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67, 97, 238, .12), var(--shadow-card); }
+.stop.current { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(36, 91, 73, .12), var(--shadow-card); }
 .stop-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .stop-no { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--gradient-primary); color: #fffef9; font-size: 13px; font-weight: 700; flex-shrink: 0; }
 .stop-title { display: flex; flex-direction: column; min-width: 0; }

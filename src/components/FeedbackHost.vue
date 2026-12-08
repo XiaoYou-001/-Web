@@ -66,25 +66,38 @@ export default {
 </script>
 
 <style>
+/* 全局提示层：改用宣纸设计令牌，与站内其余表面同色系（不再另立一套蓝灰）。
+   字号、间距与按钮尺寸参照 .paper-btn / .ui-control，close 按钮补足 44px 触控目标。 */
 .feedback-stack { position: fixed; top: 18px; right: 18px; z-index: 10000; width: min(400px, calc(100vw - 36px)); display: grid; gap: 10px; pointer-events: none; text-align: left; }
-.feedback-notice { display: flex; align-items: flex-start; gap: 10px; padding: 15px; border: 1px solid #c5cfe1; border-left: 4px solid #245b49; border-radius: 8px; background: white; color: #263650; box-shadow: 0 5px 22px #14264426; pointer-events: auto; overflow-wrap: anywhere; }
-.feedback-kind { flex-shrink: 0; font-weight: 700; color: #3550ce; }
-.feedback-success { border-left-color: #18734b; } .feedback-success .feedback-kind { color: #18734b; }
-.feedback-error { border-left-color: #b42332; } .feedback-error .feedback-kind { color: #b42332; }
-.feedback-warning { border-left-color: #945b00; } .feedback-warning .feedback-kind { color: #945b00; }
-.feedback-notice button { margin-left: auto; flex-shrink: 0; border: 0; background: transparent; padding: 0 4px; font-size: 22px; color: #52617a; cursor: pointer; }
-.feedback-notice button.feedback-action { margin-left: 0; font-size: 13px; font-weight: 700; color: #3550ce; background: #eef1fd; border-radius: 6px; padding: 4px 10px; line-height: 1.3; white-space: nowrap; }
-.feedback-notice button.feedback-action:hover { background: #dfe6fc; }
-.feedback-dialog { width: min(440px, calc(100vw - 48px)); box-sizing: border-box; border: 0; border-radius: 14px; padding: 26px; color: #263650; text-align: left; box-shadow: 0 18px 80px #1426444d; }
-.feedback-dialog::backdrop { background: #14264480; }
-.feedback-dialog h2 { margin: 0 0 16px; font-size: 21px; }
+.feedback-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 14px; border: 1px solid var(--border-strong); border-left: 3px solid var(--primary); border-radius: var(--radius-sm); background: var(--paper-card); color: var(--text-main); box-shadow: 0 6px 24px rgba(25, 56, 44, .18); pointer-events: auto; overflow-wrap: anywhere; }
+.feedback-kind { flex-shrink: 0; font-weight: 700; color: var(--primary); }
+.feedback-notice > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.6; }
+
+.feedback-success { border-left-color: var(--success); } .feedback-success .feedback-kind { color: var(--success); }
+.feedback-error { border-left-color: var(--danger); } .feedback-error .feedback-kind { color: var(--danger); }
+.feedback-warning { border-left-color: var(--warning); } .feedback-warning .feedback-kind { color: var(--warning); }
+
+/* 关闭按钮：44×44 触控目标，× 字符图标化后仍有明确 aria-label */
+.feedback-notice > button[aria-label="关闭提示"] { flex: 0 0 44px; width: 44px; height: 44px; margin: -8px -6px -8px 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: 22px; line-height: 1; }
+.feedback-notice > button[aria-label="关闭提示"]:hover { background: var(--paper-sunken); color: var(--text-main); }
+.feedback-notice button.feedback-action { flex-shrink: 0; min-height: 36px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--primary); background: var(--paper-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); line-height: 1.3; white-space: nowrap; }
+.feedback-notice button.feedback-action:hover { border-color: var(--primary); background: var(--paper); }
+
+.feedback-dialog { width: min(440px, calc(100vw - 48px)); box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 26px; color: var(--text-main); background: var(--paper-card); text-align: left; box-shadow: 0 18px 60px rgba(25, 56, 44, .32); }
+.feedback-dialog::backdrop { background: rgba(25, 56, 44, .52); }
+.feedback-dialog h2 { margin: 0 0 16px; font-family: var(--font-serif); font-size: 21px; }
 .feedback-dialog p { margin: 0 0 24px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; }
 .feedback-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.feedback-actions button { padding: 10px 18px; border: 1px solid #c5cfe1; border-radius: 7px; background: #fffef9; color: #263650; cursor: pointer; }
-.feedback-actions button:last-child { background: #245b49; border-color: #245b49; color: white; }
-.feedback-actions button.feedback-danger { background: #b42332; border-color: #b42332; }
-.feedback-actions button:focus-visible, .feedback-notice button:focus-visible { outline: 3px solid #5b8af9; outline-offset: 3px; }
-.field-error, .form-error { color: #b42332; font-size: 14px; line-height: 1.5; text-align: left; }
-.field-error { margin: 6px 0 0; } .form-error { padding: 10px; border-radius: 6px; background: #fff0f1; }
-input[aria-invalid="true"] { border-color: #b42332; }
+.feedback-actions button { min-height: 44px; padding: 10px 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--paper-card); color: var(--primary); cursor: pointer; }
+.feedback-actions button:hover { border-color: var(--primary); }
+.feedback-actions button:last-child { background: var(--primary); border-color: var(--primary); color: var(--text-on-primary); }
+.feedback-actions button:last-child:hover { background: var(--primary-3); border-color: var(--primary-3); }
+.feedback-actions button.feedback-danger { background: var(--danger); border-color: var(--danger); color: var(--paper-card); }
+.feedback-actions button:focus-visible, .feedback-notice button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* 字段级错误：色 + 前置符号双重提示，不只靠颜色 */
+.field-error, .form-error { color: var(--danger); font-size: 14px; line-height: 1.5; text-align: left; }
+.field-error { margin: 6px 0 0; }
+.form-error { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--paper-sunken); border-left: 2px solid var(--danger); }
+input[aria-invalid="true"] { border-color: var(--danger); }
 </style>

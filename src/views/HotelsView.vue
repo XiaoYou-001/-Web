@@ -316,7 +316,7 @@
     </div>
 
     <!-- 酒店详情模态框 -->
-    <div v-if="isModalOpen && selectedHotel" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="住宿方案详情" @keydown.esc.prevent.stop="closeModal" @click="closeModal">
+    <div v-if="isModalOpen && selectedHotel" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="住宿方案详情" @keydown.esc.prevent.stop="closeModal" @click.self="closeModal">
       <div class="hotel-modal" @click.stop>
         <button class="close-modal" aria-label="关闭住宿详情" @click="closeModal">
           <font-awesome-icon class="fas fa-times"></font-awesome-icon>
@@ -393,7 +393,7 @@
     </div>
 
     <!-- 预订模态框 -->
-    <div v-if="bookingOpen && bookingHotel" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="预订演示" @keydown.esc.prevent.stop="closeBooking" @click="closeBooking">
+    <div v-if="bookingOpen && bookingHotel" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="预订演示" @keydown.esc.prevent.stop="closeBooking" @click.self="closeBooking">
       <div class="booking-modal" @click.stop>
         <button class="close-modal" @click="closeBooking" aria-label="关闭">
           <font-awesome-icon class="fas fa-times"></font-awesome-icon>
@@ -638,7 +638,7 @@
     </details>
 
     <!-- 酒店价格优惠模态框 -->
-    <div v-if="showDealsModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="演示优惠" @keydown.esc.prevent.stop="showDealsModal = false" @click="showDealsModal = false">
+    <div v-if="showDealsModal" class="modal-overlay" v-modal-focus role="dialog" aria-modal="true" aria-label="演示优惠" @keydown.esc.prevent.stop="showDealsModal = false" @click.self="showDealsModal = false">
       <div class="deals-modal" @click.stop>
         <button class="close-modal" aria-label="关闭演示优惠" @click="showDealsModal = false">
           <font-awesome-icon class="fas fa-times"></font-awesome-icon>
@@ -837,7 +837,7 @@ export default {
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
-  color: #7d8b85;
+  color: var(--text-muted);
   border-radius: 8px 8px 0 0;
   transition: all 0.3s ease;
 }
@@ -878,7 +878,7 @@ export default {
   left: 15px;
   top: 50%;
   transform: translateY(-50%);
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .search-input input {
@@ -904,7 +904,7 @@ export default {
 }
 
 .date-separator {
-  color: #7d8b85;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -930,7 +930,7 @@ export default {
 }
 
 .price-separator {
-  color: #7d8b85;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -955,7 +955,7 @@ export default {
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -1289,12 +1289,12 @@ export default {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .hotel-desc {
-  color: #7d8b85;
+  color: var(--text-muted);
   line-height: 1.6;
   margin-bottom: 15px;
   display: -webkit-box;
@@ -1318,7 +1318,7 @@ export default {
   background: #f8f7f2;
   border-radius: 15px;
   font-size: 12px;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .card-content .more-facilities {
@@ -1348,7 +1348,7 @@ export default {
 
 .price-unit {
   font-size: 1rem;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-weight: 400;
 }
 
@@ -1475,7 +1475,7 @@ export default {
 
 .section-header p {
   font-size: 1.2rem;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .featured-grid {
@@ -1517,7 +1517,7 @@ export default {
 }
 
 .featured-content p {
-  color: #7d8b85;
+  color: var(--text-muted);
   margin-bottom: 15px;
 }
 
@@ -1587,7 +1587,7 @@ export default {
 }
 
 .review-text {
-  color: #7d8b85;
+  color: var(--text-muted);
   line-height: 1.6;
   margin-bottom: 15px;
   font-style: italic;
@@ -1947,9 +1947,9 @@ textarea:focus {
 }
 
 .price-alert-btn.subscribed {
-  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
-  color: white;
-  border-color: #a32d2d;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border-color: var(--primary);
 }
 
 .deals-modal {
@@ -2002,7 +2002,7 @@ textarea:focus {
 }
 
 .deal-location, .deal-desc, .deal-valid {
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 14px;
   margin: 5px 0;
   display: flex;
@@ -2070,7 +2070,7 @@ textarea:focus {
 
 .subscription-item p {
   margin: 3px 0;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -2099,17 +2099,18 @@ textarea:focus {
 }
 
 .btn-check {
-  background: #17a2b8;
-  color: white;
-  border: none;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border: 1px solid var(--primary);
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background .18s ease, border-color .18s ease;
 }
 .btn-check:hover {
-  background: #138496;
-  transform: translateY(-2px);
+  background: var(--primary-3);
+  border-color: var(--primary-3);
+  transform: none;
 }
 .btn-check:disabled {
   opacity: 0.6;
@@ -2140,8 +2141,8 @@ textarea:focus {
 }
 
 .btn-edit-price:hover {
-  border-color: #17a2b8;
-  color: #17a2b8;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .target-edit {
@@ -2160,7 +2161,7 @@ textarea:focus {
 
 .target-input:focus {
   outline: none;
-  border-color: #17a2b8;
+  border-color: var(--primary);
 }
 
 .btn-save-sm,
@@ -2173,12 +2174,12 @@ textarea:focus {
 }
 
 .btn-save-sm {
-  background: #17a2b8;
-  color: white;
+  background: var(--primary);
+  color: var(--text-on-primary);
 }
 
 .btn-save-sm:hover {
-  background: #138496;
+  background: var(--primary-3);
 }
 
 .btn-cancel-sm {
@@ -2460,7 +2461,7 @@ textarea:focus {
 
 .date-box:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+  box-shadow: 0 0 0 3px rgba(36, 91, 73, 0.12);
 }
 
 .date-box-label {
@@ -2622,10 +2623,10 @@ textarea:focus {
 .confirm-book-btn {
   width: 100%;
   padding: 15px;
-  background: linear-gradient(135deg, #f093fb 0%, #a32d2d 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;

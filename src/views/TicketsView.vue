@@ -1126,7 +1126,7 @@ export default {
 
 .station {
   font-size: 14px;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .duration {
@@ -1152,7 +1152,7 @@ export default {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
-  color: #7d8b85;
+  color: var(--text-muted);
   padding-top: 16px;
   border-top: 1px solid #e2ded0;
 }
@@ -1218,7 +1218,7 @@ export default {
 
 .scenic-city {
   font-size: 14px;
-  color: #7d8b85;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
@@ -1278,7 +1278,7 @@ export default {
 
 .detail-item label {
   font-size: 14px;
-  color: #7d8b85;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -1312,7 +1312,7 @@ export default {
 .price-table th {
   background-color: #f8f7f2;
   font-weight: 600;
-  color: #7d8b85;
+  color: var(--text-muted);
 }
 
 .add-passenger-btn {
@@ -1435,7 +1435,7 @@ export default {
 
 .ticket-info p {
   font-size: 14px;
-  color: #7d8b85;
+  color: var(--text-muted);
   margin: 0;
 }
 

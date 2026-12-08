@@ -112,21 +112,21 @@ class="upcoming-badge"
 </div>
 </div>
 <div class="card-actions">
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="编辑日程" @click.stop="openRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'pen-to-square']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="编辑日程" aria-label="编辑日程" @click.stop="openRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'pen-to-square']" aria-hidden="true" />
 </button>
 <button class="btn btn-sm btn-ghost" title="编辑基本信息" @click.stop="editRoute(route.id)">基本信息</button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="分享" @click.stop="shareRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'share-nodes']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="分享" aria-label="分享旅行" @click.stop="shareRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'share-nodes']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="复制为新旅行" @click.stop="duplicateRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'copy']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="复制为新旅行" aria-label="复制为新旅行" @click.stop="duplicateRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'copy']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="方案对比" @click.stop="planCompare(route.id)">
-<font-awesome-icon :icon="['fas', 'chart-line']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="方案对比" aria-label="方案对比" @click.stop="planCompare(route.id)">
+<font-awesome-icon :icon="['fas', 'chart-line']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm danger" title="删除" @click.stop="deleteRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'trash']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm danger" title="删除" aria-label="删除旅行" @click.stop="deleteRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'trash']" aria-hidden="true" />
 </button>
 </div>
 </div>
@@ -140,7 +140,8 @@ class="upcoming-badge"
 
 <!-- 列表视图 -->
 <div v-else class="route-list">
-<div class="list-header">
+<!-- 窄屏下表头隐藏、每行改为卡片式两栏布局；宽屏保持表格列对齐 -->
+<div class="list-header" aria-hidden="true">
 <div class="col col-title">旅行名称</div>
 <div class="col col-date">出行日期</div>
 <div class="col col-duration">天数</div>
@@ -187,21 +188,21 @@ class="list-item"
 <span v-if="prepLine(route)" class="prep-line small">{{ prepLine(route) }}</span>
 </div>
 <div class="col col-actions">
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="编辑日程" @click.stop="openRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'pen-to-square']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="编辑日程" aria-label="编辑日程" @click.stop="openRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'pen-to-square']" aria-hidden="true" />
 </button>
 <button class="btn btn-sm btn-ghost" title="编辑基本信息" @click.stop="editRoute(route.id)">基本信息</button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="分享" @click.stop="shareRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'share-nodes']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="分享" aria-label="分享旅行" @click.stop="shareRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'share-nodes']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="复制为新旅行" @click.stop="duplicateRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'copy']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="复制为新旅行" aria-label="复制为新旅行" @click.stop="duplicateRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'copy']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm" title="方案对比" @click.stop="planCompare(route.id)">
-<font-awesome-icon :icon="['fas', 'chart-line']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm" title="方案对比" aria-label="方案对比" @click.stop="planCompare(route.id)">
+<font-awesome-icon :icon="['fas', 'chart-line']" aria-hidden="true" />
 </button>
-<button class="btn btn-sm btn-ghost icon-btn-sm danger" title="删除" @click.stop="deleteRoute(route.id)">
-<font-awesome-icon :icon="['fas', 'trash']" />
+<button class="btn btn-sm btn-ghost icon-btn-sm danger" title="删除" aria-label="删除旅行" @click.stop="deleteRoute(route.id)">
+<font-awesome-icon :icon="['fas', 'trash']" aria-hidden="true" />
 </button>
 </div>
 </div>
@@ -1575,7 +1576,7 @@ display: flex;
 align-items: center;
 gap: 5px;
 font-size: 14px;
-color: #7d8b85;
+color: var(--text-muted);
 }
 
 .stat-item svg {
@@ -1670,7 +1671,7 @@ text-overflow: ellipsis;
 display: flex;
 justify-content: space-between;
 font-size: 14px;
-color: #7d8b85;
+color: var(--text-muted);
 margin-bottom: 15px;
 }
 
@@ -1938,7 +1939,7 @@ transition: border-color 0.2s, box-shadow 0.2s;
 .form-group input[type="date"]:focus,
 .form-group select:focus {
 border-color: var(--primary);
-box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+box-shadow: 0 0 0 3px rgba(36, 91, 73, 0.12);
 }
 
 .form-row {
@@ -1977,7 +1978,7 @@ border-color: var(--primary-2);
 background: var(--gradient-primary);
 color: #fffef9;
 border-color: transparent;
-box-shadow: 0 2px 8px rgba(102, 126, 234, 0.35);
+box-shadow: 0 2px 8px rgba(25, 56, 44, 0.28);
 }
 
 .companion-selector {
@@ -2012,7 +2013,7 @@ background: #f1efe6;
 .companion-option.active {
 border-color: var(--primary);
 background: #f1efe6;
-box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+box-shadow: 0 0 0 3px rgba(36, 91, 73, 0.12);
 }
 
 .companion-option.active svg {
@@ -2074,7 +2075,7 @@ margin-top: 0;
 }
 
 .subtitle {
-color: #7d8b85;
+color: var(--text-muted);
 margin-top: 5px;
 }
 
@@ -2122,7 +2123,7 @@ border-color: #245b49;
   border-radius: 30px;
   font-size: 18px;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 15px rgba(25, 56, 44, 0.22);
   transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
@@ -2131,7 +2132,7 @@ border-color: #245b49;
 
 .smart-itinerary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  box-shadow: 0 6px 20px rgba(25, 56, 44, 0.3);
 }
 
 .itinerary-modal {
@@ -2146,7 +2147,7 @@ border-color: #245b49;
 }
 
 .modal-subtitle {
-  color: #7d8b85;
+  color: var(--text-muted);
   margin-top: -10px;
   margin-bottom: 30px;
 }
@@ -2275,7 +2276,7 @@ border-color: #245b49;
 }
 
 .activity-details p {
-  color: #7d8b85;
+  color: var(--text-muted);
   font-size: 14px;
   margin: 0;
 }
@@ -2286,16 +2287,50 @@ border-color: #245b49;
   gap: 15px;
 }
 
-/* 移动端：列表横向滚动避免列被压缩/溢出 */
+/* 窄屏：表头改作读屏提示，每行重排为卡片（标题行 + 日期/天数 + 进度 + 操作），
+   不再给行列写死 min-width——那会让列表在手机上被迫横向滚动。 */
 @media (max-width: 768px) {
   .route-list {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: visible;
   }
-  .list-header,
+  .list-header {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
   .list-item {
-    min-width: 560px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title"
+      "date duration"
+      "progress progress"
+      "actions actions";
+    gap: 8px 10px;
+    padding: 14px 12px;
   }
+  .list-item .col { min-width: 0; padding: 0; }
+  .list-item .col-title { grid-area: title; }
+  .list-item .col-date { grid-area: date; font-size: 13px; color: var(--text-secondary); }
+  .list-item .col-duration { grid-area: duration; justify-content: flex-end; font-size: 13px; color: var(--text-secondary); }
+  .list-item .col-progress { grid-area: progress; }
+  .list-item .col-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  /* 五个操作在 375px 内一行放满：图标键收窄内边距与行高（仍保持 44px 触控目标），
+     文字键「基本信息」保持可读；按钮禁止收缩，否则 flex 会把可用宽度分给前面的按钮，
+     把最后一个挤到下一行。 */
+  .list-item .col-actions { flex-shrink: 0; }
+  .list-item .col-actions > .btn { flex: 0 0 auto; }
+  .list-item .col-actions .btn-sm { padding: 0 8px; }
+  .list-item .col-actions .btn-sm.icon-btn-sm { padding: 0; }
+  .list-item .col-actions .btn-sm.btn-ghost:not(.icon-btn-sm) { min-height: 44px; }
+  .list-item .col-actions .btn-sm.btn-ghost:not(.icon-btn-sm) { min-height: 44px; }
 }
 
 /* ================================================================
@@ -2361,7 +2396,7 @@ border-color: #245b49;
 }
 .upcoming-card.tone-soon .upcoming-countdown { background: linear-gradient(135deg, #a32d2d, #a32d2d); }
 .upcoming-card.tone-active .upcoming-countdown { background: linear-gradient(135deg, #397660, #204b3e); }
-.upcoming-card.tone-past .upcoming-countdown { background: #7d8b85; }
+.upcoming-card.tone-past .upcoming-countdown { background: var(--text-muted); }
 .upcoming-info { flex: 1; min-width: 0; }
 .upcoming-info h3 {
   margin: 0 0 6px;
@@ -2397,7 +2432,7 @@ border-color: #245b49;
 }
 .upcoming-badge.tone-soon { background: rgba(238, 82, 83, 0.92); }
 .upcoming-badge.tone-active { background: rgba(43, 179, 163, 0.92); }
-.upcoming-badge.tone-normal { background: rgba(102, 126, 234, 0.88); }
+.upcoming-badge.tone-normal { background: var(--primary-2); }
 
 
 /* —— 控制条 —— */
@@ -2408,7 +2443,7 @@ border-color: #245b49;
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   transition: box-shadow 0.2s, border-color 0.2s;
 }
-.search-box input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(67,97,238,0.14); }
+.search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(36,91,73,0.14); }
 .search-icon { font-size: 14px; }
 
 /* 筛选标签 */
@@ -2437,7 +2472,7 @@ border-color: #245b49;
   background: var(--gradient-primary);
   border-color: transparent;
   color: #fffef9;
-  box-shadow: 0 4px 14px rgba(102,126,234,0.35);
+  box-shadow: 0 4px 14px rgba(25,56,44,0.3);
 }
 .filter-tab.active .filter-count { background: rgba(255,255,255,0.22); color: #fffef9; }
 
@@ -2530,8 +2565,8 @@ border-color: #245b49;
 }
 .btn-danger:hover { background: #fbf1ee; border-color: var(--danger); }
 
-/* 通用小按钮 */
-.btn-sm.icon-btn-sm { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+/* 通用小按钮（尺寸统一由文件末尾的 .btn-sm.icon-btn-sm 覆写为 44px） */
+.btn-sm.icon-btn-sm { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
 
 /* —— 我的旅行卡片 —— */
 .route-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
@@ -2582,7 +2617,7 @@ border-color: #245b49;
   color: #fffef9;
   border-radius: 999px;
   font-size: 12px; font-weight: 600;
-  box-shadow: 0 3px 8px rgba(102,126,234,0.4);
+  box-shadow: 0 3px 8px rgba(25,56,44,0.3);
 }
 .route-card .card-content h3 { margin: 6px 0 10px; font-size: 18px; color: #1d322d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .route-card .meta { margin-bottom: 14px; }
@@ -2640,7 +2675,7 @@ border-color: #245b49;
   display: flex; align-items: center; justify-content: center;
   background: var(--gradient-primary);
   color: #fffef9; border-radius: 14px; font-size: 20px;
-  box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+  box-shadow: 0 4px 12px rgba(25,56,44,0.3);
 }
 .modal-head h2 { margin: 0; font-size: 20px; }
 .modal-subtitle-sm { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
@@ -3042,7 +3077,9 @@ border-color: #245b49;
 .btn-ghost.danger:hover { border-color: var(--danger); background: #fbf1ee; }
 .btn-danger { background: var(--paper-card); border: 1px solid #e6c7c0; color: var(--danger); }
 .btn-danger:hover { background: #fbf1ee; border-color: var(--danger); }
-.btn-sm.icon-btn-sm { width: 34px; height: 34px; padding: 0; }
+/* 图标操作按钮：44px 触控目标（WCAG 2.5.8 / 规则库 Touch Target Size）。
+   宽屏用 44px 略增留白，窄屏卡片布局里同样满足最小尺寸。 */
+.btn-sm.icon-btn-sm { width: 44px; height: 44px; padding: 0; }
 
 /* —— 6. 参考模板卡片 —— */
 .recommendation-card {
@@ -3171,7 +3208,11 @@ border-color: #245b49;
   background: var(--paper-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  /* 行内圆角只在宽屏裁切；窄屏卡片布局依赖子元素描边，横向不得裁剪 */
   box-shadow: none;
+}
+@media (max-width: 768px) {
+  .route-list { overflow: visible; }
 }
 .list-header {
   background: var(--paper-sunken);

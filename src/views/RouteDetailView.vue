@@ -1156,7 +1156,7 @@ export default {
   display: inline-flex; align-items: center; gap: 6px;
   backdrop-filter: blur(3px);
 }
-.chip.theme { background: rgba(102,126,234,0.55); }
+.chip.theme { background: var(--primary-2); }
 .chip.countdown.tone-soon { background: rgba(238,82,83,0.85); }
 .chip.countdown.tone-active { background: rgba(43,179,163,0.85); }
 .chip.countdown.tone-past { background: rgba(130,135,160,0.75); }
@@ -1218,7 +1218,7 @@ export default {
   text-align: left;
 }
 .day-tab:hover { border-color: var(--primary-2); background: #f1efe6; }
-.day-tab.active { border-color: transparent; background: var(--gradient-primary); color: #fffef9; box-shadow: 0 4px 14px rgba(102,126,234,0.3); }
+.day-tab.active { border-color: transparent; background: var(--primary-3); color: var(--text-on-primary); box-shadow: 0 4px 14px rgba(25,56,44,0.3); }
 .day-badge {
   width: 32px; height: 32px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
@@ -1283,7 +1283,7 @@ export default {
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 .activity-row:hover { border-color: var(--primary-2); box-shadow: var(--shadow-card); }
-.activity-row.editing { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(67,97,238,0.1); }
+.activity-row.editing { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(36,91,73,0.1); }
 .row-drag { color: var(--text-muted); padding-top: 10px; cursor: grab; }
 .row-time {
   display: flex; align-items: center; gap: 6px;
@@ -1311,7 +1311,7 @@ export default {
   border-radius: 6px;
   padding: 6px 10px;
 }
-.row-desc:focus { box-shadow: 0 0 0 2px rgba(67,97,238,0.12); }
+.row-desc:focus { box-shadow: 0 0 0 2px rgba(36,91,73,0.12); }
 .icon-action {
   width: 28px; height: 28px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -1345,7 +1345,7 @@ export default {
   font-size: 14px;
   outline: none;
 }
-.add-quick input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(67,97,238,0.1); }
+.add-quick input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(36,91,73,0.1); }
 .suggestion-box { background: #fafbff; border: 1px dashed var(--border-strong, #cfc8b6); border-radius: 12px; padding: 12px 14px; }
 .suggestion-title { margin: 0 0 10px; font-size: 13px; color: var(--primary-2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .suggestion-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1649,7 +1649,7 @@ export default {
 .place-suggestions li { padding: 6px 10px; cursor: pointer; font-size: 13px; }
 .place-suggestions li:hover { background: #edf5f0; }
 .place-confirmed { font-size: 13px; color: #2a7a4a; margin: 4px 0; }
-.place-confirmed button { background: none; border: none; color: #7d8b85; cursor: pointer; font-size: 14px; }
+.place-confirmed button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
 .calc-hint { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
 .link-btn { background: none; border: none; color: #3e529e; cursor: pointer; text-decoration: underline; padding: 0; font-size: 12px; }
 .link-btn:hover { color: #204b3e; }

@@ -130,7 +130,7 @@ export default {
 
 .share-empty {
   text-align: center;
-  color: #7d8b85;
+  color: var(--text-muted);
   padding: 40px 0;
 }
 
