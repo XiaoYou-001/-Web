@@ -59,6 +59,13 @@
         </div>
         
         <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
+        <!-- 可聚焦错误摘要：提交失败时把焦点移到标题，读屏能立刻读到问题数量并逐条跳转 -->
+        <div v-if="errorSummary.length" ref="errorSummary" class="form-error-summary" role="alert" tabindex="-1" aria-labelledby="register-error-title">
+          <h3 id="register-error-title">请先处理 {{ errorSummary.length }} 处问题</h3>
+          <ul>
+            <li v-for="item in errorSummary" :key="item.field"><a :href="'#' + item.fieldId">{{ item.message }}</a></li>
+          </ul>
+        </div>
         <button type="submit" class="btn btn-primary">注册</button>
       </form>
       
@@ -86,6 +93,15 @@ export default {
       confirmPassword: ''
     }
   },
+  computed: {
+    // 错误摘要条目：字段 → 输入框 id，供摘要里的锚点直接跳回对应输入
+    errorSummary() {
+      const ids = { phone: 'register-phone', password: 'register-password', confirmPassword: 'register-confirmPassword' }
+      return Object.entries(this.fieldErrors || {})
+        .filter(([, message]) => Boolean(message))
+        .map(([field, message]) => ({ field, message, fieldId: ids[field] || field }))
+    }
+  },
   methods: {
     clearFieldError(field) {
       delete this.fieldErrors[field]
@@ -96,7 +112,12 @@ export default {
       this.formError = ''
       this.fieldErrors = validateAccountFields(this, { registration: true })
       if (Object.keys(this.fieldErrors).length) {
-        this.$nextTick(() => this.$refs.accountForm?.querySelector('[aria-invalid="true"]')?.focus())
+        // 先把焦点移到错误摘要（读屏播报条目），摘要里的链接再逐条跳到输入框
+        this.$nextTick(() => {
+          const summary = this.$refs.errorSummary
+          if (summary) { summary.focus(); return }
+          this.$refs.accountForm?.querySelector('[aria-invalid="true"]')?.focus()
+        })
         return
       }
       try {
@@ -159,21 +180,27 @@ export default {
   letter-spacing: 3px;
 }
 
-/* 注册卡片：毛玻璃质感 */
+/* 注册卡片：与登录页同一套宣纸卡（此前是白底毛玻璃 + 重投影，两页观感割裂） */
 .register-container .card {
   width: 100%;
   max-width: 500px;
   margin: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  background: var(--paper-card);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 28px 30px;
   position: relative;
   z-index: 1;
 }
 
 .register-title {
   margin: 0 0 6px;
+  font-family: var(--font-serif);
   font-size: 24px;
+  font-weight: 600;
   color: var(--text-main);
   text-align: center;
 }
@@ -231,11 +258,63 @@ export default {
 
 .footer {
   margin-top: 20px;
-  color: #7d8b85;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
 
 .footer a {
   color: var(--primary);
   text-decoration: none;
+  min-height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.footer a:hover {
+  border-color: var(--primary);
+  background: var(--paper-sunken);
+  color: var(--primary-3);
+}
+
+/* 错误摘要（两页共用）：纸面底 + 危险色左边线，可聚焦 */
+.form-error-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  text-align: left;
+}
+
+.form-error-summary h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.form-error-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.form-error-summary a {
+  color: var(--danger);
+  text-underline-offset: 2px;
 }
 </style>

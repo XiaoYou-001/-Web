@@ -9,6 +9,8 @@
 
     <div v-if="!baseRoute" class="empty-state">
       <font-awesome-icon :icon="['fas', 'circle-info']" />
+      <!-- 空态此前直接以 h2 起头，页面缺 h1；补一个页面级标题并下沉空态文案层级 -->
+      <h1 class="compare-title">行程方案对比</h1>
       <h2>请从「我的旅行」选择要对比的旅行</h2>
       <p>方案对比入口在每条旅行的操作区，名称为「方案对比」。</p>
       <router-link class="link-btn" to="/routes">返回我的旅行</router-link>
@@ -314,7 +316,8 @@ async function adopt(panel) {
 .compare-stats{display:flex;flex-wrap:wrap;gap:10px}
 .stat-chip{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--paper-card);border:1px solid var(--border);border-radius:var(--radius);color:#245b49}
 .stat-chip em{font-style:normal;color:#5c6b7a;font-size:12px}
-.empty-state{display:grid;place-items:center;gap:10px;padding:40px 16px;background:var(--paper-card);border:1px solid var(--border);border-radius:var(--radius-lg);text-align:center;color:#53655e}
+.empty-state{display:grid;place-items:center;gap:10px;padding:40px 16px;background:var(--paper-card);border:1px solid var(--border);border-radius:var(--radius-lg);text-align:center;color:var(--text-secondary)}
+.compare-title{margin:0 0 4px;font-family:var(--font-serif);font-size:clamp(22px,2.4vw,30px);font-weight:600;color:var(--text-main)}
 .link-btn{display:inline-block;padding:8px 14px;background:#245b49;color:#fffef9;border-radius:8px;text-decoration:none}
 .base-card{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;padding:16px;margin:16px 0;background:var(--paper-card);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .base-card h2{margin:0 0 6px;font-size:20px;color:#1d322d}

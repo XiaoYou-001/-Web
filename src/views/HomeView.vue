@@ -26,7 +26,8 @@
       <section class="planner">
         <div class="planner-copy">
           <p class="eyebrow">下一步</p>
-          <h2>我的行程</h2>
+          <!-- 首页此前没有 h1（由画廊切片动态生成），这里补上页面级标题，h2/h3 保持原有层级 -->
+          <h1 class="planner-title">我的行程</h1>
           <p class="lede">{{ travel.routes.length ? '接着安排你的下一段旅程。' : '选好目的地和日期，让 AI 帮我们安排每天的路线。' }}</p>
           <router-link class="plan-link" to="/routes">
             规划行程 <span aria-hidden="true">→</span>
@@ -128,7 +129,7 @@ export default {
   text-transform: uppercase;
   color: var(--gold);
 }
-.planner-copy h2 { margin:0; font-family: var(--font-serif); font-size:clamp(32px, 4.4vw, 54px); font-weight:600; letter-spacing:-0.03em; }
+.planner-copy h1, .planner-copy h2 { margin:0; font-family: var(--font-serif); font-size:clamp(32px, 4.4vw, 54px); font-weight:600; letter-spacing:-0.03em; }
 .planner-copy .lede { margin: 14px 0 22px; max-width: 26em; color: var(--text-secondary); font-size: 16px; line-height: 1.75; }
 .plan-link {
   display:inline-flex;

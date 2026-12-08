@@ -75,8 +75,15 @@
           <button type="button" class="demo-info-link" @click="showDemoInfo = true">查看说明</button>
         </div>
         
-        <p v-if="fieldErrors.agreeToTerms" id="login-terms-error" class="field-error">{{ fieldErrors.agreeToTerms }}</p>
+        <div v-if="fieldErrors.agreeToTerms" id="login-terms-error" class="field-error">{{ fieldErrors.agreeToTerms }}</div>
         <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
+        <!-- 可聚焦错误摘要：提交失败时把焦点移到标题，读屏能立刻读到问题数量并逐条跳转 -->
+        <div v-if="errorSummary.length" ref="errorSummary" class="form-error-summary" role="alert" tabindex="-1" aria-labelledby="login-error-title">
+          <h3 id="login-error-title">请先处理 {{ errorSummary.length }} 处问题</h3>
+          <ul>
+            <li v-for="item in errorSummary" :key="item.field"><a :href="'#' + item.fieldId">{{ item.message }}</a></li>
+          </ul>
+        </div>
         <button type="submit" class="btn btn-primary">登录</button>
       </form>
       
@@ -149,6 +156,15 @@ export default {
       countdownTimer: null
     }
   },
+  computed: {
+    // 错误摘要条目：字段 → 输入框 id，供摘要里的锚点直接跳回对应输入
+    errorSummary() {
+      const ids = { phone: 'login-phone', password: 'login-password', agreeToTerms: 'agreeTerms' }
+      return Object.entries(this.fieldErrors || {})
+        .filter(([, message]) => Boolean(message))
+        .map(([field, message]) => ({ field, message, fieldId: ids[field] || field }))
+    }
+  },
   methods: {
     clearFieldError(field) {
       delete this.fieldErrors[field]
@@ -160,7 +176,12 @@ export default {
       this.fieldErrors = validateAccountFields(this, { requireTerms: true })
       if (this.fieldErrors.agreeToTerms) this.fieldErrors.agreeToTerms = '请阅读说明，并同意在本地演示中使用这些数据'
       if (Object.keys(this.fieldErrors).length) {
-        this.$nextTick(() => this.$refs.accountForm?.querySelector('[aria-invalid="true"]')?.focus())
+        // 先把焦点移到错误摘要（读屏播报条目），摘要里的链接再逐条跳到输入框
+        this.$nextTick(() => {
+          const summary = this.$refs.errorSummary
+          if (summary) { summary.focus(); return }
+          this.$refs.accountForm?.querySelector('[aria-invalid="true"]')?.focus()
+        })
         return
       }
       try {
@@ -534,4 +555,24 @@ export default {
 .demo-info-card p { line-height: 1.7; }
 .terms-agreement { flex-wrap: wrap; }
 .demo-info-link { min-height: 44px; }
+
+/* 错误摘要（与注册页同一套样式）：纸面底 + 危险色左边线，可聚焦 */
+.form-error-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  text-align: left;
+}
+.form-error-summary h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--danger);
+}
+.form-error-summary ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; }
+.form-error-summary a { color: var(--danger); text-underline-offset: 2px; }
 </style>

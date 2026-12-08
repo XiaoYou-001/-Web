@@ -198,7 +198,8 @@
           📜 已加载 {{ loadedHistoryCount }} 条历史消息
         </div>
 
-        <div class="messages-container" ref="messagesContainer">
+        <!-- 消息区按 ARIA log 语义播报新消息；历史批量灌入时暂停播报，避免刷屏 -->
+        <div class="messages-container" ref="messagesContainer" role="log" :aria-live="historyLoaded ? 'polite' : 'off'" aria-relevant="additions" aria-label="聊天消息">
           <!-- 日期分隔线 -->
           <template v-for="({ m: msg, i: idx }, di) in displayMessages" :key="`${msg.userId}:${msg.id}`">
             <div v-if="isDayBoundary(displayMessages.map(x => x.m), di)" class="day-divider">
@@ -568,8 +569,9 @@ export default {
 .header-room { min-width: 0; }
 .icon-btn-circle {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  /* 42px 保留题头紧凑感，同时满足触控目标（原 40px 略差一档） */
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--paper-sunken);
@@ -613,7 +615,7 @@ export default {
 }
 .btn-clear-history { background: #fdecec; color: #a62e31; }
 .btn-clear-history:hover { background: #fbd6d6; }
-.btn-back { background: var(--gradient-primary); color: #fffef9; box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+.btn-back { background: var(--primary); color: var(--text-on-primary); box-shadow: none; }
 .btn-back:hover { filter: brightness(1.07); }
 
 /* 连接横幅 & 错误 */
@@ -742,7 +744,7 @@ export default {
 .message-content { word-wrap: break-word; line-height: 1.55; font-size: 14.5px; color: inherit; }
 
 .message-delivery { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
-.bubble-wrap:not(.mine) .message-delivery, .message-delivery .retry-btn { color: #7d8b85; }
+.bubble-wrap:not(.mine) .message-delivery, .message-delivery .retry-btn { color: var(--text-muted); }
 .bubble-wrap.mine .message-delivery { color: rgba(255,255,255,0.85); }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .status-dot.pending { background: #fdb02c; }
